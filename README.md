@@ -3,6 +3,14 @@
 > **Shenzhen SKN Electronic Co., Ltd** 专属外贸客户全生命周期跟进看板与智能营销工作台。
 > 基于 **Cloudflare Workers Static Assets** 架构设计，支持连接 GitHub 仓库实现 `git push` 自动触发 CI/CD 部署至 `*.workers.dev`。
 
+## 当前部署状态（已配置完成）
+
+- **线上地址**：https://skn-carplay-workbench.jyc-crm.workers.dev
+- **GitHub 仓库**：https://github.com/knltde-lab/skn-ai-workbench
+- **Cloudflare Account ID**：`b1049b5c8041560b3f5a060465f9e373`
+- **GitHub Actions Secrets**：已配置 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`
+- **CI/CD**：`git push origin main` 自动触发构建与部署（工作流固定 Node.js 22 + Wrangler 4.169.0，以兼容 Workers Static Assets）
+
 ---
 
 ## 一、系统核心业务功能
