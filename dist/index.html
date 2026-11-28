@@ -1104,20 +1104,32 @@
       }
     }
 
-    // 启动时：读取云端备份状态，若本地为空而云端有数据则自动恢复
+    // 启动时：以云端备份为权威数据源（云端更新则拉取覆盖本地）
     async function initBackup() {
       try {
         const res = await fetch('/api/backup', { headers: { 'Accept': 'application/json' } });
         if (!res.ok) { updateBackupLabel('备份服务不可用'); return; }
         const data = await res.json();
-        lastCloudSync = data.saved_at;
-        updateBackupLabel(formatBackupTime(data.saved_at));
+        if (!data.customers || !Array.isArray(data.customers)) {
+          updateBackupLabel('尚无云端备份');
+          return;
+        }
+        const cloudTime = data.saved_at ? new Date(data.saved_at).getTime() : 0;
+        const localBackupTime = localStorage.getItem('skn_last_backup')
+          ? new Date(localStorage.getItem('skn_last_backup')).getTime() : 0;
         const localRaw = localStorage.getItem('skn_customers');
-        const localEmpty = !localRaw || JSON.parse(localRaw).length === 0;
-        if (data.customers && Array.isArray(data.customers) && localEmpty) {
+        let localEmpty = true;
+        try { localEmpty = !localRaw || JSON.parse(localRaw).length === 0; } catch (e) { localEmpty = true; }
+        // 云端比本地新，或本地为空 → 用云端数据覆盖
+        if (localEmpty || cloudTime > localBackupTime) {
           customers = data.customers;
           localStorage.setItem('skn_customers', JSON.stringify(customers));
+          if (data.saved_at) localStorage.setItem('skn_last_backup', data.saved_at);
+          lastCloudSync = data.saved_at;
+          updateBackupLabel(formatBackupTime(data.saved_at));
           renderAllViews();
+        } else {
+          updateBackupLabel(formatBackupTime(localStorage.getItem('skn_last_backup')));
         }
       } catch (e) {
         updateBackupLabel('备份服务不可用');
