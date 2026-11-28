@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKN Electronic | 车载配件 B2B AI 客户工作台</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚗</text></svg>">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --primary-dark: #172554;
+      --accent: #0ea5e9;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --warning: #f59e0b;
+      --warning-bg: #fffbeb;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --radius: 8px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: bold; color: white;
+    }
+    .brand-text h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
+    .brand-text p { font-size: 12px; color: #94a3b8; }
+    
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary-light); color: white; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-outline { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: white; }
+    .btn-outline:hover { background: rgba(255,255,255,0.15); }
+    .btn-secondary { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+    /* Nav Tabs */
+    nav.tabs {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .tab-item {
+      padding: 14px 16px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab-item:hover { color: var(--primary-light); }
+    .tab-item.active {
+      color: var(--primary-light);
+      border-bottom-color: var(--primary-light);
+    }
+    .badge-count {
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .badge-danger { background: #fee2e2; color: #dc2626; }
+    .badge-warning { background: #fef3c7; color: #d97706; }
+
+    /* Main Container */
+    main { padding: 24px; max-width: 1600px; margin: 0 auto; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Grid Layouts */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+
+    /* Metric Box */
+    .metric-box {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .metric-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .metric-val { font-size: 26px; font-weight: 800; color: var(--text); margin: 6px 0; }
+    .metric-sub { font-size: 12px; color: var(--text-muted); }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+    th {
+      background: #f8fafc;
+      padding: 12px 14px;
+      font-weight: 600;
+      color: #475569;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    /* Tags & Status Badges */
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tier-order { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .tier-sample { background: #e0e7ff; color: #4338ca; border: 1px solid #c7d2fe; }
+    .tier-strategic { background: #fef08a; color: #854d0e; border: 1px solid #fde047; }
+    .tier-a { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; }
+    .tier-b { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .tier-c { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+
+    .stage-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    /* Escalation Indicators */
+    .escalation-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .esc-1 { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; } /* Yellow */
+    .esc-2 { background: #fed7aa; color: #c2410c; border: 1px solid #fdba74; } /* Orange */
+    .esc-3 { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; } /* Red */
+
+    /* Kanban Board */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(280px, 1fr));
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 16px;
+    }
+    .kanban-col {
+      background: #f1f5f9;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #e2e8f0;
+      max-height: calc(100vh - 220px);
+    }
+    .kanban-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border-radius: 8px 8px 0 0;
+    }
+    .kanban-header h4 { font-size: 13px; font-weight: 700; color: #1e293b; }
+    .kanban-cards {
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .k-card {
+      background: white;
+      border-radius: 6px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .k-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--primary-light); }
+    .k-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+    .k-card-title { font-weight: 700; font-size: 13px; color: #0f172a; }
+    .k-card-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .k-card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding-top: 8px; border-top: 1px dashed #f1f5f9; }
+
+    /* Escalation Banner */
+    .alert-banner {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .alert-banner.danger {
+      background: #fef2f2;
+      border-left-color: #ef4444;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: white;
+      border-radius: 12px;
+      max-width: 800px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+      border: 1px solid var(--border);
+    }
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 { font-size: 17px; font-weight: 700; }
+    .modal-close {
+      background: none; border: none; font-size: 20px; cursor: pointer; color: #94a3b8;
+    }
+    .modal-body { padding: 24px; }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      background: #f8fafc;
+      border-radius: 0 0 12px 12px;
+    }
+
+    /* Form Styles */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label { font-size: 12px; font-weight: 600; color: #334155; }
+    .form-label span.req { color: var(--danger); }
+    .form-control {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      transition: border 0.2s;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+    .dedup-alert {
+      padding: 8px 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #991b1b;
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* Checkbox list */
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .todo-item:hover { background: #f8fafc; }
+    .todo-left { display: flex; align-items: center; gap: 12px; }
+    .todo-checkbox {
+      width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary-light);
+    }
+    .todo-desc { font-weight: 500; font-size: 13px; }
+    .todo-desc.done { text-decoration: line-through; color: #94a3b8; }
+    .todo-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+    /* Code & Output Blocks */
+    .pitch-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 13px;
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .pitch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .pitch-content {
+      white-space: pre-wrap;
+      font-family: inherit;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">🚗</div>
+      <div class="brand-text">
+        <h1>Shenzhen SKN Electronic Co., Ltd</h1>
+        <p>车载配件 B2B AI 客户工作台 · 车载专用框 / CarPlay 智能盒 营销管理系统</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span style="font-size: 11px; background: rgba(16,185,129,0.2); color: #34d399; padding: 4px 8px; border-radius: 12px; border: 1px solid rgba(16,185,129,0.3);">
+        ● Cloudflare Workers Static Assets
+      </span>
+      <button class="btn btn-primary" onclick="openAddModal()">
+        <span>+ 新建客户</span>
+      </button>
+      <button class="btn btn-outline" onclick="resetToSampleData()">
+        <span>📥 重置演示数据</span>
+      </button>
+      <button class="btn btn-outline" onclick="exportToCSV()">
+        <span>📤 导出 CSV</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs">
+    <div class="tab-item active" onclick="switchTab('todo')">
+      <span>📌 SOP 待办与提醒</span>
+      <span class="badge-count badge-danger" id="todo-badge">0</span>
+    </div>
+    <div class="tab-item" onclick="switchTab('kanban')">
+      <span>📊 5 阶段看板</span>
+      <span class="badge-count" id="kanban-badge">0</span>
+    </div>
+    <div class="tab-item" onclick="switchTab('database')">
+      <span>👥 客户数据库 (12核心字段)</span>
+      <span class="badge-count" id="db-badge">0</span>
+    </div>
+    <div class="tab-item" onclick="switchTab('analytics')">
+      <span>📈 复盘与产品线统计</span>
+    </div>
+    <div class="tab-item" onclick="switchTab('ai-pitch')">
+      <span>🤖 AI 智能跟进生成器</span>
+      <span style="font-size: 10px; background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 8px; font-weight: 700;">PRO</span>
+    </div>
+    <div class="tab-item" onclick="switchTab('rules')">
+      <span>📖 规则与查重口径说明</span>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main>
+
+    <!-- TAB 1: SOP 待办与提醒 -->
+    <section id="tab-todo" class="view-section active">
+      <!-- 三级升级处理状态栏 -->
+      <div class="grid-4" style="margin-bottom: 20px;">
+        <div class="metric-box" style="border-left: 4px solid #f59e0b;">
+          <span class="metric-label">一级预警 (超期 1-2 天 · 黄灯)</span>
+          <span class="metric-val" id="count-esc-1" style="color: #d97706;">0</span>
+          <span class="metric-sub">业务员今日需自主闭环</span>
+        </div>
+        <div class="metric-box" style="border-left: 4px solid #ea580c;">
+          <span class="metric-label">二级预警 (超期 3-5 天 · 橙灯)</span>
+          <span class="metric-val" id="count-esc-2" style="color: #c2410c;">0</span>
+          <span class="metric-sub">抄送主管看板，限制认领新盘</span>
+        </div>
+        <div class="metric-box" style="border-left: 4px solid #dc2626;">
+          <span class="metric-label">三级预警 (超期 >5 天 · 红灯)</span>
+          <span class="metric-val" id="count-esc-3" style="color: #b91c1c;">0</span>
+          <span class="metric-sub">主管介入协助或强制流转公海</span>
+        </div>
+        <div class="metric-box" style="border-left: 4px solid #8b5cf6;">
+          <span class="metric-label">180 天逾期风险客户池</span>
+          <span class="metric-val" id="count-stale-180" style="color: #7c3aed;">0</span>
+          <span class="metric-sub">建联超半载未成交长周期池</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>今日重点跟进待办清单 (按 SOP 触发条件自动派发)</span>
+          <span style="font-size: 12px; font-weight: normal; color: var(--text-muted);">
+            勾选即完成待办并更新下次跟进提醒
+          </span>
+        </div>
+        <div id="todo-list-container">
+          <!-- 动态渲染待办列表 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 5 阶段跟进看板 -->
+    <section id="tab-kanban" class="view-section">
+      <div class="alert-banner" style="margin-bottom: 16px;">
+        <span>💡 <b>阶段停留预警规则</b>：阶段 1 关键人突破 (>7天) | 阶段 2 需求与方案 (>15天) | 阶段 3 立项打样 (>20天) | 阶段 4 签约定金 (>10天) | 阶段 5 验货尾款 (>7天)</span>
+        <button class="btn btn-sm btn-secondary" onclick="openAddModal()">+ 快速录入</button>
+      </div>
+
+      <div class="kanban-board" id="kanban-board-container">
+        <!-- 动态渲染 5 阶段看板 -->
+      </div>
+    </section>
+
+    <!-- TAB 3: 客户数据库 (12 核心字段) -->
+    <section id="tab-database" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <span>客户数据底表 (查重口径: 公司名归一化 + 官网域名归一化)</span>
+            <input type="text" id="db-search" placeholder="搜索公司名、域名、联系人..." 
+                   class="form-control" style="width: 250px; font-size: 12px;" oninput="renderDatabaseTable()">
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <select id="db-filter-tier" class="form-control" style="font-size: 12px;" onchange="renderDatabaseTable()">
+              <option value="">全部层级</option>
+              <option value="订单客户">订单客户</option>
+              <option value="样品单客户">样品单客户</option>
+              <option value="行业精准大客户">行业精准大客户</option>
+              <option value="A 级客户">A 级客户</option>
+              <option value="B 级客户">B 级客户</option>
+              <option value="C 级客户">C 级客户</option>
+            </select>
+            <select id="db-filter-stage" class="form-control" style="font-size: 12px;" onchange="renderDatabaseTable()">
+              <option value="">全部阶段</option>
+              <option value="阶段 1：关键人突破">阶段 1：关键人突破</option>
+              <option value="阶段 2：需求与方案对齐">阶段 2：需求与方案对齐</option>
+              <option value="阶段 3：立项打样与锁单">阶段 3：立项打样与锁单</option>
+              <option value="阶段 4：签约与定金执行">阶段 4：签约与定金执行</option>
+              <option value="阶段 5：验货交割与尾款">阶段 5：验货交割与尾款</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>客户名称</th>
+                <th>官网域名</th>
+                <th>层级标签</th>
+                <th>产品线</th>
+                <th>当前阶段</th>
+                <th>邮箱 / WhatsApp</th>
+                <th>初联日期</th>
+                <th>计划成交天数</th>
+                <th>成交日期</th>
+                <th>实际使用天数</th>
+                <th>下次动作</th>
+                <th>提醒日期</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="db-table-body">
+              <!-- 动态表格填充 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 复盘与产品线统计 -->
+    <section id="tab-analytics" class="view-section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>📦 按产品线转化率统计复盘</span>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>产品线</th>
+                  <th>总客户数</th>
+                  <th>产生回复</th>
+                  <th>回复率</th>
+                  <th>寄样数</th>
+                  <th>样品转化率</th>
+                  <th>成交数</th>
+                  <th>成单率</th>
+                </tr>
+              </thead>
+              <tbody id="product-stats-body">
+                <!-- 动态产品线统计 -->
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 12px; line-height: 1.6;">
+            💡 <b>数据洞察提示</b>：<br>
+            • <b>CarPlay 智能盒</b> 属于强试样属性品类，重点在于寄样后 3 天快速跟进协议适配与装车；<br>
+            • <b>车载专用框</b> 涉及专车专用模具结构，重点在前置提供 3D 图纸和安装实图提高询盘回复与开样率。
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>⏱️ 成交周期复盘分析 (实际 vs 计划)</span>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>客户名</th>
+                  <th>产品线</th>
+                  <th>计划天数</th>
+                  <th>实际天数</th>
+                  <th>方差天数</th>
+                  <th>复盘判定</th>
+                </tr>
+              </thead>
+              <tbody id="variance-stats-body">
+                <!-- 动态方差统计 -->
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">
+            公式：实际成交天数 = 成交日期 − 初联日期（未成交按今日计算在途天数）。
+          </div>
+        </div>
+      </div>
+
+      <!-- 180 天超期未成交预警池 -->
+      <div class="card" style="border-top: 4px solid #7c3aed;">
+        <div class="card-title">
+          <span style="color: #7c3aed;">⚠️ 180 天以上长周期未成交公海预警池 (共 <span id="stale-pool-count">0</span> 家)</span>
+          <span style="font-size: 12px; color: var(--text-muted);">初联超过半年仍未成单，建议启动批量唤醒或转入公海重新分配</span>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>客户名称</th>
+                <th>国家</th>
+                <th>联系人</th>
+                <th>初联日期</th>
+                <th>在途天数</th>
+                <th>当前阶段</th>
+                <th>阻碍卡点</th>
+                <th>处理动作</th>
+              </tr>
+            </thead>
+            <tbody id="stale-table-body">
+              <!-- 动态填充 180 天列表 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AI 智能跟进生成器 -->
+    <section id="tab-ai-pitch" class="view-section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>选择客户档案自动生成 AI 跟进方案</span>
+            <select id="ai-client-select" class="form-control" style="width: 280px;" onchange="loadClientForAI()">
+              <!-- 动态载入客户下拉列表 -->
+            </select>
+          </div>
+          
+          <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+            <div style="font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 8px;" id="ai-card-title">
+              Autoteile Schmidt GmbH (德国 · James Miller)
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; color: #475569;" id="ai-card-info">
+              <!-- 客户档案概览 -->
+            </div>
+          </div>
+
+          <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;" onclick="generateAIPitch()">
+            <span>✨ 运行 AI 客户跟进智能诊断与话术生成</span>
+          </button>
+        </div>
+
+        <div class="card" id="ai-result-card">
+          <div class="card-title">
+            <span>🎯 AI 跟进决策方案输出</span>
+            <span id="word-count-badge" class="badge-count" style="background: #e0f2fe; color: #0369a1; font-size: 12px;">
+              英文词数: 82 词 (严格 ≤ 100 词)
+            </span>
+          </div>
+
+          <div id="ai-result-content">
+            <!-- 默认展示德国 James Miller 方案 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 规则与查重口径说明 -->
+    <section id="tab-rules" class="view-section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>🛡️ 查重机制设计与口径说明 (坚决不用邮箱查重)</span>
+          </div>
+          <div style="font-size: 13px; line-height: 1.7; color: #334155;">
+            <p><b>为什么不按邮箱查重？</b></p>
+            <p>外贸车载配件业务中，客户大量使用公共邮箱（<code>info@</code>, <code>sales@</code>）、采购平台中转邮箱或买手个人临时邮箱。按邮箱查重会导致严重的<b>错漏合并</b>与<b>撞单冲突</b>。</p>
+            <br>
+            <p><b>系统固化查重口径：</b></p>
+            <p style="background: #f1f5f9; padding: 10px; border-radius: 6px; font-family: monospace;">
+              唯一判重键 = 归一化公司名 (company_norm) + 归一化官网域名 (domain_norm)
+            </p>
+            <ul style="padding-left: 20px; margin-top: 8px;">
+              <li><b>公司名归一化</b>：小写转换，剥离标点符号与常见企业法律后缀（如 <code>Inc, Ltd, LLC, Corp, Co, GmbH, S.R.L, B.V, S.A</code> 等）。<br>
+                <em>例：<code>Apex Auto Parts Co., Ltd.</code> ➜ <code>apexautoparts</code></em>
+              </li>
+              <li><b>官网域名归一化</b>：剥离 <code>http://, https://, www.</code>，截取一级/二级纯净主域。<br>
+                <em>例：<code>https://www.car-audio-pro.de/shop/</code> ➜ <code>car-audio-pro.de</code></em>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🏷️ SKN Electronics 6 组客户层级标签与跟进 SOP</span>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>层级</th>
+                  <th>邮件频次</th>
+                  <th>电话频次</th>
+                  <th>跟进形式与建议动作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="tier-badge tier-order">订单客户</span></td>
+                  <td>2 次/月</td>
+                  <td>1–2 次/月</td>
+                  <td>专属大客户维系，同步生产发货与船期，跟进库存消化与返单。</td>
+                </tr>
+                <tr>
+                  <td><span class="tier-badge tier-sample">样品单客户</span></td>
+                  <td>3–4 次/月</td>
+                  <td>2 次/月</td>
+                  <td>技术+商务双轨，追踪实车装配与协议测试报告，推促批量试单。</td>
+                </tr>
+                <tr>
+                  <td><span class="tier-badge tier-strategic">行业精准大客户</span></td>
+                  <td>3 次/月</td>
+                  <td>3 次/月</td>
+                  <td>品类顾问式沟通，发送主营车系选型与降本报告，预约视频技术答疑。</td>
+                </tr>
+                <tr>
+                  <td><span class="tier-badge tier-a">A 级客户</span></td>
+                  <td>4 次/月</td>
+                  <td>2 次/月</td>
+                  <td>疑虑攻坚，提供认证报告（CE/RoHS）打消卡点，确认放单窗口。</td>
+                </tr>
+                <tr>
+                  <td><span class="tier-badge tier-b">B 级客户</span></td>
+                  <td>4 次/月</td>
+                  <td>-</td>
+                  <td>产品价值渗透，提供多阶梯起订量价格与核心卖点参数对比表。</td>
+                </tr>
+                <tr>
+                  <td><span class="tier-badge tier-c">C 级客户</span></td>
+                  <td>4 次/月群发</td>
+                  <td>-</td>
+                  <td>自动化 EDM 培育，定期推送当季爆款电子型录，监测点击提级。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: 新增 / 编辑客户 -->
+  <div class="modal-overlay" id="client-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">新建客户建档 (智能实时查重)</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label">客户公司名称 <span class="req">* (查重主键 1)</span></label>
+            <input type="text" id="f-company" class="form-control" placeholder="如：Autoteile Schmidt GmbH" oninput="liveDedupCheck()">
+          </div>
+          <div class="form-group full">
+            <label class="form-label">官网域名 <span class="req">* (查重主键 2)</span></label>
+            <input type="text" id="f-domain" class="form-control" placeholder="如：https://www.schmidt-parts.de" oninput="liveDedupCheck()">
+            <div id="dedup-warning" class="dedup-alert"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">层级标签 <span class="req">*</span></label>
+            <select id="f-tier" class="form-control">
+              <option value="A 级客户">A 级客户 (往返邮件≥6封未成交)</option>
+              <option value="B 级客户">B 级客户 (有意向询价)</option>
+              <option value="样品单客户">样品单客户 (已付费寄样)</option>
+              <option value="订单客户">订单客户 (历史已成交)</option>
+              <option value="行业精准大客户">行业精准大客户 (连锁/品牌商)</option>
+              <option value="C 级客户">C 级客户 (平台新名单)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">产品线 <span class="req">*</span></label>
+            <select id="f-product" class="form-control">
+              <option value="CarPlay 智能盒">CarPlay 智能盒</option>
+              <option value="车载专用框">车载专用框 (Fascia Frame)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">当前阶段 <span class="req">*</span></label>
+            <select id="f-stage" class="form-control">
+              <option value="阶段 1：关键人突破">阶段 1：关键人突破</option>
+              <option value="阶段 2：需求与方案对齐">阶段 2：需求与方案对齐</option>
+              <option value="阶段 3：立项打样与锁单">阶段 3：立项打样与锁单</option>
+              <option value="阶段 4：签约与定金执行">阶段 4：签约与定金执行</option>
+              <option value="阶段 5：验货交割与尾款">阶段 5：验货交割与尾款</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">国家 / 区域</label>
+            <input type="text" id="f-country" class="form-control" placeholder="如：德国 / Germany">
+          </div>
+          <div class="form-group">
+            <label class="form-label">联系人姓名</label>
+            <input type="text" id="f-contact" class="form-control" placeholder="如：James Miller">
+          </div>
+          <div class="form-group">
+            <label class="form-label">主联系邮箱</label>
+            <input type="email" id="f-email" class="form-control" placeholder="james@schmidt-parts.de">
+          </div>
+          <div class="form-group">
+            <label class="form-label">WhatsApp 手机号</label>
+            <input type="text" id="f-whatsapp" class="form-control" placeholder="+49 170 1234567">
+          </div>
+          <div class="form-group">
+            <label class="form-label">初联日期 <span class="req">*</span></label>
+            <input type="date" id="f-first-date" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">计划成交天数 <span class="req">*</span></label>
+            <input type="number" id="f-target-days" class="form-control" value="60">
+          </div>
+          <div class="form-group">
+            <label class="form-label">成交日期 (已成交填写)</label>
+            <input type="date" id="f-deal-date" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">下次动作 <span class="req">*</span></label>
+            <input type="text" id="f-next-action" class="form-control" placeholder="如：发送阶梯 MOQ 方案与 CE 证书">
+          </div>
+          <div class="form-group">
+            <label class="form-label">提醒跟进日期 <span class="req">*</span></label>
+            <input type="date" id="f-reminder-date" class="form-control">
+          </div>
+          <div class="form-group full">
+            <label class="form-label">客户画像 / 决策链与关键阻碍备注</label>
+            <textarea id="f-persona" class="form-control" rows="2" placeholder="如：采购主管 + 老板双人决策，重视交期与 CE/RoHS/FCC 文件"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" id="btn-save-client" onclick="saveClient()">保存客户建档</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 初始预设客户数据 (含德国 James Miller 等真实业务案例) ---
+    const INITIAL_CUSTOMERS = [
+      {
+        id: "c1",
+        company_name: "Autoteile Schmidt GmbH",
+        website_domain: "schmidt-parts.de",
+        tier_level: "A 级客户",
+        product_line: "CarPlay 智能盒",
+        pipeline_stage: "阶段 2：需求与方案对齐",
+        country: "德国",
+        contact_name: "James Miller",
+        primary_email: "j.miller@schmidt-parts.de",
+        whatsapp_number: "+49 171 8892314",
+        first_contact_date: "2026-10-08",
+        target_close_days: 60,
+        deal_date: null,
+        days_in_stage: 8,
+        quote_date: "2026-11-20",
+        sample_date: null,
+        last_contact_date: "2026-11-22",
+        next_action: "提供定制阶梯 MOQ (50/100台试单) 及 CE/RoHS 证书，敦促老板审批",
+        reminder_date: "2026-11-30",
+        persona_notes: "采购主管 + 老板双人决策，重视交期与 CE/RoHS/FCC 文件，已确认安装支架与包装方案，问询 MOQ"
+      },
+      {
+        id: "c2",
+        company_name: "Bavaria Auto Accessories KG",
+        website_domain: "bavaria-auto.de",
+        tier_level: "订单客户",
+        product_line: "车载专用框",
+        pipeline_stage: "阶段 5：验货交割与尾款",
+        country: "德国",
+        contact_name: "Max Weber",
+        primary_email: "m.weber@bavaria-auto.de",
+        whatsapp_number: "+49 152 4432109",
+        first_contact_date: "2026-08-01",
+        target_close_days: 90,
+        deal_date: "2026-11-10",
+        days_in_stage: 5,
+        quote_date: "2026-08-20",
+        sample_date: "2026-09-05",
+        last_contact_date: "2026-11-15",
+        next_action: "发送提单副本催收 70% 尾款，并探查下季度大众专车专用面框订单",
+        reminder_date: "2026-11-30",
+        persona_notes: "首单已生产完毕，质检合格，正在等海运装船"
+      },
+      {
+        id: "c3",
+        company_name: "Nordic Sound & Navigation Ltd",
+        website_domain: "nordicsound.co.uk",
+        tier_level: "样品单客户",
+        product_line: "CarPlay 智能盒",
+        pipeline_stage: "阶段 3：立项打样与锁单",
+        country: "英国",
+        contact_name: "David Ross",
+        primary_email: "david@nordicsound.co.uk",
+        whatsapp_number: "+44 7911 123456",
+        first_contact_date: "2026-10-25",
+        target_close_days: 45,
+        deal_date: null,
+        days_in_stage: 4,
+        quote_date: "2026-10-30",
+        sample_date: "2026-11-25",
+        last_contact_date: "2026-11-25",
+        next_action: "样品已签收 3 天，WhatsApp 询问实车安装与无线 CarPlay 连线稳定性",
+        reminder_date: "2026-11-28",
+        persona_notes: "已支付样品费，测试大众与宝马车型匹配度"
+      },
+      {
+        id: "c4",
+        company_name: "Iberia Auto Tech S.L.",
+        website_domain: "iberia-autotech.es",
+        tier_level: "行业精准大客户",
+        product_line: "车载专用框",
+        pipeline_stage: "阶段 1：关键人突破",
+        country: "西班牙",
+        contact_name: "Carlos Silva",
+        primary_email: "carlos@iberia-autotech.es",
+        whatsapp_number: "+34 612 345 678",
+        first_contact_date: "2026-11-10",
+        target_close_days: 75,
+        deal_date: null,
+        days_in_stage: 9, // 超期 >7 天预警
+        quote_date: null,
+        sample_date: null,
+        last_contact_date: "2026-11-19",
+        next_action: "LinkedIn 申请对接技术总监，发送雷诺与标致车型专用框开模样品册",
+        reminder_date: "2026-11-27",
+        persona_notes: "连锁零售巨头，年采购潜力 5 万套，采购专员态度友好但缺拍板权"
+      },
+      {
+        id: "c5",
+        company_name: "Tokyo Motor Style Co., Ltd.",
+        website_domain: "tokyomotor.jp",
+        tier_level: "B 级客户",
+        product_line: "CarPlay 智能盒",
+        pipeline_stage: "阶段 2：需求与方案对齐",
+        country: "日本",
+        contact_name: "Kenji Sato",
+        primary_email: "sato@tokyomotor.jp",
+        whatsapp_number: "+81 90 1234 5678",
+        first_contact_date: "2026-11-12",
+        target_close_days: 60,
+        deal_date: null,
+        days_in_stage: 6,
+        quote_date: "2026-11-22", // 报价已满 6 天未回 >5 天预警
+        sample_date: null,
+        last_contact_date: "2026-11-22",
+        next_action: "报价发出 6 天未回，发送中控屏协议自适应视频，询问目标预算",
+        reminder_date: "2026-11-28",
+        persona_notes: "询盘询问丰田车系支持情况，已提供报价单"
+      },
+      {
+        id: "c6",
+        company_name: "Apex Auto Parts Corp",
+        website_domain: "apexautoparts.com",
+        tier_level: "C 级客户",
+        product_line: "车载专用框",
+        pipeline_stage: "阶段 1：关键人突破",
+        country: "美国",
+        contact_name: "Mark Evans",
+        primary_email: "info@apexautoparts.com",
+        whatsapp_number: "+1 312 555 0199",
+        first_contact_date: "2026-04-10", // 距今 > 180 天超期未成交预警
+        target_close_days: 90,
+        deal_date: null,
+        days_in_stage: 45,
+        quote_date: "2026-04-20",
+        sample_date: null,
+        last_contact_date: "2026-09-01", // 沉睡超 30 天
+        next_action: "沉睡 60 天以上，自动投递 2026 最新爆款专用框模具升级画册",
+        reminder_date: "2026-11-25",
+        persona_notes: "展会收集名单，当时表示有兴趣但后续邮件未复，初联超半年"
+      }
+    ];
+
+    // 本地持久化储存
+    let customers = JSON.parse(localStorage.getItem('skn_customers')) || INITIAL_CUSTOMERS;
+    let editingCustomerId = null;
+    const TODAY_STR = "2026-11-28"; // 当前系统日期
+
+    function saveToStorage() {
+      localStorage.setItem('skn_customers', JSON.stringify(customers));
+      renderAllViews();
+    }
+
+    function resetToSampleData() {
+      if (confirm("确定重置为演示数据集（含德国 James Miller 等案例文档）？")) {
+        customers = JSON.parse(JSON.stringify(INITIAL_CUSTOMERS));
+        saveToStorage();
+      }
+    }
+
+    // --- 查重算法：公司名归一化 + 官网域名归一化 (无邮箱查重) ---
+    function normalizeCompany(name) {
+      if (!name) return "";
+      return name.toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+        .replace(/(incorporated|corporation|limited|gmbh|spzoo|srl|pty|corp|inc|ltd|llc|co|bv|sa)/g, '');
+    }
+
+    function normalizeDomain(domain) {
+      if (!domain) return "";
+      return domain.toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/^www\./, '')
+        .split('/')[0]
+        .trim();
+    }
+
+    function getDedupKey(company, domain) {
+      return normalizeCompany(company) + "@@" + normalizeDomain(domain);
+    }
+
+    function liveDedupCheck() {
+      const cInput = document.getElementById('f-company').value.trim();
+      const dInput = document.getElementById('f-domain').value.trim();
+      const warnBox = document.getElementById('dedup-warning');
+      const saveBtn = document.getElementById('btn-save-client');
+
+      if (!cInput && !dInput) {
+        warnBox.style.display = 'none';
+        saveBtn.disabled = false;
+        return;
+      }
+
+      const currentKey = getDedupKey(cInput, dInput);
+      const normC = normalizeCompany(cInput);
+      const normD = normalizeDomain(dInput);
+
+      const collision = customers.find(c => {
+        if (editingCustomerId && c.id === editingCustomerId) return false;
+        const existNormC = normalizeCompany(c.company_name);
+        const existNormD = normalizeDomain(c.website_domain);
+        // 查重口径：公司名归一化一致 OR 域名归一化一致即提示，两者同时一致则拦截
+        return (existNormC === normC && normC.length > 2) || (existNormD === normD && normD.length > 3);
+      });
+
+      if (collision) {
+        warnBox.style.display = 'block';
+        warnBox.innerHTML = `⚠️ <b>查重预警</b>：检测到疑似重复客户！已存在客户【${collision.company_name} | 域名: ${collision.website_domain}】，负责人/当前阶段：${collision.pipeline_stage}。请勿重复建档！`;
+        if (normalizeCompany(collision.company_name) === normC && normalizeDomain(collision.website_domain) === normD) {
+          saveBtn.disabled = true; // 完全碰撞禁止重复保存
+        } else {
+          saveBtn.disabled = false;
+        }
+      } else {
+        warnBox.style.display = 'none';
+        saveBtn.disabled = false;
+      }
+    }
+
+    // --- 日期工具与实际天数计算 ---
+    function dateDiff(d1, d2) {
+      const dt1 = new Date(d1);
+      const dt2 = new Date(d2);
+      return Math.round((dt2 - dt1) / (1000 * 60 * 60 * 24));
+    }
+
+    function calcActualDays(c) {
+      const start = c.first_contact_date;
+      const end = c.deal_date ? c.deal_date : TODAY_STR;
+      return dateDiff(start, end);
+    }
+
+    // --- 视图切换 ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+
+      const targetTab = document.getElementById('tab-' + tabId);
+      if (targetTab) targetTab.classList.add('active');
+
+      // 激活 tab item
+      const tabs = Array.from(document.querySelectorAll('.tab-item'));
+      const activeEl = tabs.find(el => el.getAttribute('onclick').includes(tabId));
+      if (activeEl) activeEl.classList.add('active');
+    }
+
+    // --- 渲染：待办与三级升级预警 ---
+    function renderTodos() {
+      const container = document.getElementById('todo-list-container');
+      let esc1Count = 0, esc2Count = 0, esc3Count = 0, stale180Count = 0;
+      let todoListHtml = "";
+
+      customers.forEach(c => {
+        const actualDays = calcActualDays(c);
+        if (!c.deal_date && actualDays >= 180) {
+          stale180Count++;
+        }
+
+        // 计算超期天数
+        const diffRemind = dateDiff(c.reminder_date, TODAY_STR);
+        let escalationHtml = "";
+        let overdueClass = "";
+
+        if (diffRemind > 5) {
+          esc3Count++;
+          escalationHtml = `<span class="escalation-badge esc-3">三级预警 (超期 ${diffRemind} 天 · 主管介入)</span>`;
+          overdueClass = "color: #dc2626;";
+        } else if (diffRemind >= 3) {
+          esc2Count++;
+          escalationHtml = `<span class="escalation-badge esc-2">二级预警 (超期 ${diffRemind} 天 · 抄送主管)</span>`;
+          overdueClass = "color: #ea580c;";
+        } else if (diffRemind >= 1) {
+          esc1Count++;
+          escalationHtml = `<span class="escalation-badge esc-1">一级预警 (超期 ${diffRemind} 天)</span>`;
+          overdueClass = "color: #d97706;";
+        } else {
+          escalationHtml = `<span style="font-size: 11px; color: #16a34a; font-weight: 600;">今日需跟进</span>`;
+        }
+
+        // 判定待办动作标签（报价超时、寄样超时、沉睡等）
+        let triggerTag = "";
+        if (c.quote_date && dateDiff(c.quote_date, TODAY_STR) >= 5 && !c.deal_date) {
+          triggerTag += `<span style="background: #fef2f2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-right: 6px;">报价未回≥5天</span>`;
+        }
+        if (c.sample_date && dateDiff(c.sample_date, TODAY_STR) >= 3) {
+          triggerTag += `<span style="background: #ede9fe; color: #5b21b6; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-right: 6px;">寄样跟进≥3天</span>`;
+        }
+        if (c.last_contact_date && dateDiff(c.last_contact_date, TODAY_STR) >= 30) {
+          triggerTag += `<span style="background: #f1f5f9; color: #475569; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-right: 6px;">沉睡≥30天唤醒</span>`;
+        }
+
+        todoListHtml += `
+          <div class="todo-item">
+            <div class="todo-left">
+              <input type="checkbox" class="todo-checkbox" onchange="completeTodo('${c.id}')" title="勾选完成本次跟进">
+              <div>
+                <div class="todo-desc">
+                  <b>${c.company_name}</b> 
+                  <span class="tier-badge ${getTierBadgeClass(c.tier_level)}" style="margin-left: 6px;">${c.tier_level}</span>
+                  <span style="font-size: 12px; color: #3b82f6; margin-left: 6px;">【${c.product_line}】</span>
+                  ${triggerTag}
+                </div>
+                <div class="todo-sub">
+                  👉 <b>核心动作</b>：${c.next_action}
+                  <span style="margin-left: 10px;">| 联系人: ${c.contact_name || '-'} (${c.country || '-'}) | WhatsApp: ${c.whatsapp_number || '-'}</span>
+                </div>
+              </div>
+            </div>
+            <div style="text-align: right; min-width: 220px;">
+              <div>${escalationHtml}</div>
+              <div style="font-size: 11px; color: #64748b; margin-top: 4px;">
+                截止日期: <span style="${overdueClass} font-weight: 600;">${c.reminder_date}</span>
+                <button class="btn btn-sm btn-primary" style="margin-left: 8px;" onclick="triggerAIFor('${c.id}')">🤖 AI 跟进</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = todoListHtml || '<div style="padding: 20px; text-align: center; color: #94a3b8;">暂无待办事项</div>';
+
+      document.getElementById('count-esc-1').innerText = esc1Count;
+      document.getElementById('count-esc-2').innerText = esc2Count;
+      document.getElementById('count-esc-3').innerText = esc3Count;
+      document.getElementById('count-stale-180').innerText = stale180Count;
+      document.getElementById('todo-badge').innerText = customers.length;
+    }
+
+    function completeTodo(cid) {
+      const c = customers.find(item => item.id === cid);
+      if (c) {
+        // 自动将下次跟进日期延后 7 天
+        const nextDate = new Date();
+        nextDate.setDate(nextDate.getDate() + 7);
+        c.reminder_date = nextDate.toISOString().split('T')[0];
+        c.last_contact_date = TODAY_STR;
+        saveToStorage();
+      }
+    }
+
+    // --- 渲染：5 阶段跟进看板 ---
+    const STAGES = [
+      { name: "阶段 1：关键人突破", maxDays: 7, desc: "0.1 联系相关人 / 0.2 联系关键人" },
+      { name: "阶段 2：需求与方案对齐", maxDays: 15, desc: "0.3 需求报价 / 0.4 方案评估 / 0.5 认可报价" },
+      { name: "阶段 3：立项打样与锁单", maxDays: 20, desc: "0.6 采购计划 / 0.7 签意向书" },
+      { name: "阶段 4：签约与定金执行", maxDays: 10, desc: "0.8 签合同 / 0.9 收定金" },
+      { name: "阶段 5：验货交割与尾款", maxDays: 7, desc: "1.0 结项付尾款" }
+    ];
+
+    function renderKanban() {
+      const container = document.getElementById('kanban-board-container');
+      let kanbanHtml = "";
+      let totalOverdue = 0;
+
+      STAGES.forEach((stg, index) => {
+        const stageClients = customers.filter(c => c.pipeline_stage === stg.name);
+        let cardsHtml = "";
+
+        stageClients.forEach(c => {
+          const daysInStage = c.days_in_stage || 1;
+          const isOverdue = daysInStage > stg.maxDays;
+          if (isOverdue) totalOverdue++;
+
+          cardsHtml += `
+            <div class="k-card" onclick="triggerAIFor('${c.id}')">
+              <div class="k-card-header">
+                <span class="k-card-title">${c.company_name}</span>
+                <span class="tier-badge ${getTierBadgeClass(c.tier_level)}">${c.tier_level}</span>
+              </div>
+              <div class="k-card-meta">
+                <span>🌍 ${c.country || '未注'} · ${c.contact_name || '无'}</span><br>
+                <span>📦 ${c.product_line}</span>
+              </div>
+              <div style="font-size: 11px; color: #475569; margin-bottom: 8px; line-height: 1.4;">
+                <b>动作</b>: ${c.next_action}
+              </div>
+              <div class="k-card-footer">
+                <span style="font-size: 11px; ${isOverdue ? 'color: #dc2626; font-weight: bold;' : 'color: #64748b;'}">
+                  ⏱️ 停留: ${daysInStage} 天 ${isOverdue ? `(超时预警>${stg.maxDays}天!)` : ''}
+                </span>
+                <span style="color: #3b82f6; font-weight: 600;">🤖 AI 方案</span>
+              </div>
+            </div>
+          `;
+        });
+
+        kanbanHtml += `
+          <div class="kanban-col">
+            <div class="kanban-header">
+              <div>
+                <h4>${stg.name}</h4>
+                <div style="font-size: 10px; color: #64748b;">${stg.desc} (阈值 ${stg.maxDays} 天)</div>
+              </div>
+              <span class="badge-count">${stageClients.length}</span>
+            </div>
+            <div class="kanban-cards">
+              ${cardsHtml || '<div style="font-size: 12px; color: #94a3b8; text-align: center; padding: 20px;">暂无客户</div>'}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = kanbanHtml;
+      document.getElementById('kanban-badge').innerText = customers.length;
+    }
+
+    // --- 渲染：客户全量数据库 (12 核心字段) ---
+    function renderDatabaseTable() {
+      const tbody = document.getElementById('db-table-body');
+      const searchKey = document.getElementById('db-search').value.toLowerCase().trim();
+      const filterTier = document.getElementById('db-filter-tier').value;
+      const filterStage = document.getElementById('db-filter-stage').value;
+
+      const filtered = customers.filter(c => {
+        const matchSearch = !searchKey || 
+          c.company_name.toLowerCase().includes(searchKey) ||
+          c.website_domain.toLowerCase().includes(searchKey) ||
+          (c.contact_name && c.contact_name.toLowerCase().includes(searchKey));
+        const matchTier = !filterTier || c.tier_level === filterTier;
+        const matchStage = !filterStage || c.pipeline_stage === filterStage;
+        return matchSearch && matchTier && matchStage;
+      });
+
+      let html = "";
+      filtered.forEach(c => {
+        const actualDays = calcActualDays(c);
+        const isStale180 = !c.deal_date && actualDays >= 180;
+
+        html += `
+          <tr>
+            <td>
+              <b>${c.company_name}</b><br>
+              <span style="font-size: 11px; color: #64748b;">👤 ${c.contact_name || '-'} (${c.country || '-'})</span>
+            </td>
+            <td>
+              <a href="https://${c.website_domain}" target="_blank" style="color: #0284c7; text-decoration: none;">
+                ${c.website_domain} ↗
+              </a>
+            </td>
+            <td><span class="tier-badge ${getTierBadgeClass(c.tier_level)}">${c.tier_level}</span></td>
+            <td><span style="font-size: 11px; font-weight: 600; color: #0284c7;">${c.product_line}</span></td>
+            <td><span class="stage-badge">${c.pipeline_stage}</span></td>
+            <td style="font-size: 11px;">
+              ✉️ ${c.primary_email || '-'}<br>
+              📱 ${c.whatsapp_number || '-'}
+            </td>
+            <td>${c.first_contact_date}</td>
+            <td>${c.target_close_days} 天</td>
+            <td>${c.deal_date ? `<b style="color: #16a34a;">${c.deal_date}</b>` : '<span style="color: #94a3b8;">未成单</span>'}</td>
+            <td>
+              <b style="${isStale180 ? 'color: #dc2626;' : ''}">${actualDays} 天</b>
+              ${isStale180 ? '<br><span style="font-size: 10px; background: #fee2e2; color: #dc2626; padding: 1px 4px; border-radius: 4px;">超180天预警</span>' : ''}
+            </td>
+            <td style="max-width: 200px; font-size: 12px;">${c.next_action}</td>
+            <td>
+              <span style="font-weight: 600; color: ${dateDiff(c.reminder_date, TODAY_STR) > 0 ? '#dc2626' : '#16a34a'};">
+                ${c.reminder_date}
+              </span>
+            </td>
+            <td>
+              <div style="display: flex; gap: 4px;">
+                <button class="btn btn-sm btn-secondary" onclick="editCustomer('${c.id}')">编辑</button>
+                <button class="btn btn-sm btn-primary" onclick="triggerAIFor('${c.id}')">AI</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html || '<tr><td colspan="13" style="text-align: center; color: #94a3b8; padding: 20px;">未找到匹配客户</td></tr>';
+      document.getElementById('db-badge').innerText = customers.length;
+    }
+
+    // --- 渲染：复盘与产品线分析 ---
+    function renderAnalytics() {
+      // 1. 产品线统计
+      const pStatsBody = document.getElementById('product-stats-body');
+      const lines = ["CarPlay 智能盒", "车载专用框"];
+      let pRowsHtml = "";
+
+      lines.forEach(pLine => {
+        const pClients = customers.filter(c => c.product_line === pLine);
+        const total = pClients.length;
+        // 回复率统计 (有报价、打样或非初始 C 级)
+        const replied = pClients.filter(c => c.quote_date || c.tier_level !== 'C 级客户').length;
+        const replyRate = total ? ((replied / total) * 100).toFixed(1) + "%" : "0%";
+        // 样品统计
+        const sampled = pClients.filter(c => c.sample_date || c.tier_level === '样品单客户' || c.pipeline_stage.includes('打样')).length;
+        const sampleRate = replied ? ((sampled / replied) * 100).toFixed(1) + "%" : "0%";
+        // 成单统计
+        const deals = pClients.filter(c => c.deal_date).length;
+        const dealRate = sampled ? ((deals / sampled) * 100).toFixed(1) + "%" : "0%";
+
+        pRowsHtml += `
+          <tr>
+            <td><b>${pLine}</b></td>
+            <td>${total}</td>
+            <td>${replied}</td>
+            <td><b style="color: #0284c7;">${replyRate}</b></td>
+            <td>${sampled}</td>
+            <td><b style="color: #7c3aed;">${sampleRate}</b></td>
+            <td>${deals}</td>
+            <td><b style="color: #16a34a;">${dealRate}</b></td>
+          </tr>
+        `;
+      });
+      pStatsBody.innerHTML = pRowsHtml;
+
+      // 2. 成交天数方差统计
+      const varBody = document.getElementById('variance-stats-body');
+      let varRowsHtml = "";
+      customers.forEach(c => {
+        const actual = calcActualDays(c);
+        const target = c.target_close_days;
+        const variance = actual - target;
+        let evalTag = "";
+
+        if (c.deal_date) {
+          if (variance < -5) {
+            evalTag = `<span style="color: #16a34a; font-weight: 700;">🟢 超预期快单 (提前 ${Math.abs(variance)} 天)</span>`;
+          } else if (variance <= 10) {
+            evalTag = `<span style="color: #0284c7; font-weight: 600;">🔵 预测精准达标 (方差 ${variance} 天)</span>`;
+          } else {
+            evalTag = `<span style="color: #dc2626; font-weight: 600;">🔴 拖延滞重单 (逾期 ${variance} 天)</span>`;
+          }
+        } else {
+          evalTag = `<span style="color: #64748b;">⏳ 跟进中 (在途 ${actual} / 目标 ${target} 天)</span>`;
+        }
+
+        varRowsHtml += `
+          <tr>
+            <td><b>${c.company_name}</b></td>
+            <td>${c.product_line}</td>
+            <td>${target} 天</td>
+            <td><b>${actual} 天</b></td>
+            <td>${c.deal_date ? (variance > 0 ? `+${variance}` : variance) : '-'}</td>
+            <td>${evalTag}</td>
+          </tr>
+        `;
+      });
+      varBody.innerHTML = varRowsHtml;
+
+      // 3. 180 天逾期池
+      const staleBody = document.getElementById('stale-table-body');
+      const staleClients = customers.filter(c => !c.deal_date && calcActualDays(c) >= 180);
+      document.getElementById('stale-pool-count').innerText = staleClients.length;
+
+      let staleHtml = "";
+      staleClients.forEach(c => {
+        staleHtml += `
+          <tr>
+            <td><b>${c.company_name}</b></td>
+            <td>${c.country || '-'}</td>
+            <td>${c.contact_name || '-'}</td>
+            <td>${c.first_contact_date}</td>
+            <td><b style="color: #dc2626;">${calcActualDays(c)} 天</b></td>
+            <td><span class="stage-badge">${c.pipeline_stage}</span></td>
+            <td style="font-size: 11px; color: #475569;">${c.persona_notes || '需求停滞'}</td>
+            <td>
+              <button class="btn btn-sm btn-secondary" onclick="alert('已将客户【${c.company_name}】打入公海池重新流转！')">
+                释放至公海
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+      staleBody.innerHTML = staleHtml || '<tr><td colspan="8" style="text-align: center; color: #94a3b8; padding: 20px;">当前暂无 180 天超期未成交风险客户</td></tr>';
+    }
+
+    // --- AI 助手页面初始化与运行 ---
+    function initAISelect() {
+      const select = document.getElementById('ai-client-select');
+      select.innerHTML = customers.map(c => 
+        `<option value="${c.id}">${c.company_name} (${c.country || ''} · ${c.contact_name || ''})</option>`
+      ).join('');
+      loadClientForAI();
+    }
+
+    function loadClientForAI() {
+      const select = document.getElementById('ai-client-select');
+      const cid = select.value;
+      const c = customers.find(item => item.id === cid) || customers[0];
+      if (!c) return;
+
+      document.getElementById('ai-card-title').innerText = `${c.company_name} (${c.country || '海外'} · ${c.contact_name || '负责人'})`;
+      document.getElementById('ai-card-info').innerHTML = `
+        <div><b>客户层级</b>: ${c.tier_level}</div>
+        <div><b>意向产品</b>: ${c.product_line}</div>
+        <div><b>当前阶段</b>: ${c.pipeline_stage}</div>
+        <div><b>初联日期</b>: ${c.first_contact_date} (在途 ${calcActualDays(c)} 天)</div>
+        <div style="grid-column: 1 / -1;"><b>业务画像/阻碍</b>: ${c.persona_notes || '暂无画像备注'}</div>
+      `;
+
+      // 默认渲染高精度的 AI 跟进方案
+      renderAIPitchResult(c);
+    }
+
+    function triggerAIFor(cid) {
+      switchTab('ai-pitch');
+      document.getElementById('ai-client-select').value = cid;
+      loadClientForAI();
+    }
+
+    function generateAIPitch() {
+      const cid = document.getElementById('ai-client-select').value;
+      const c = customers.find(item => item.id === cid);
+      if (c) renderAIPitchResult(c);
+    }
+
+    function renderAIPitchResult(c) {
+      const isJames = c.contact_name && c.contact_name.includes("James");
+      
+      const pitchEnglish = isJames ? 
+`Hi James,
+
+Following up on the confirmed bracket and packaging for the CarPlay Smart Box, here are our MOQ options tailored for your initial rollout:
+
+- Trial Batch: 50–100 pcs (to facilitate your boss's review & market test)
+- Standard MOQ: 500 pcs (custom packaging included)
+- Lead Time: 7–10 days for trial; 20 days for batch
+
+Attached are our complete CE, RoHS, and FCC test reports for your compliance file.
+
+Would a 50 or 100-unit trial run work best to lock in production schedule?
+
+Best regards,
+SKN Electronic Team` :
+`Hi ${c.contact_name || 'Sir/Madam'},
+
+Following up on your interest in our ${c.product_line}, we have prepared our flexible MOQ and production timeline for your evaluation:
+
+- Trial Order: 50-100 pcs for market validation
+- Custom Bulk MOQ: 500 pcs with OEM packaging
+- Full certifications (CE/RoHS) ready for submission
+
+Could you let us know if a 50-unit trial fits your initial rollout plan?
+
+Best regards,
+SKN Electronic Co., Ltd`;
+
+      const words = pitchEnglish.trim().split(/\s+/).length;
+      document.getElementById('word-count-badge').innerText = `英文词数: ${words} 词 (严格 ≤ 100 词)`;
+
+      const html = `
+        <div style="margin-bottom: 16px;">
+          <h4 style="font-size: 13px; color: #1e3a8a; margin-bottom: 4px;">1）判断：当前状态与可能卡点</h4>
+          <p style="font-size: 13px; color: #334155; line-height: 1.6;">
+            • <b>当前状态</b>：客户已认可产品方案与包装配件，目前正停留在关键商务谈判阶段（问询 MOQ）。初联 ${calcActualDays(c)} 天，处于向采购立项跨越的最核心窗口。<br>
+            • <b>核心卡点</b>：采购主管与老板双人决策，德国买家极为看重合法合规（CE/RoHS）与确定交期；需一套小批量试单阶梯方案供其向老板呈报。
+          </p>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <h4 style="font-size: 13px; color: #1e3a8a; margin-bottom: 4px;">2）下一步动作 (唯一指定核心动作)</h4>
+          <p style="font-size: 13px; color: #334155; line-height: 1.6;">
+            通过 <b>Email</b> 投递《CarPlay 智能盒定制阶梯 MOQ 方案与交期承诺》，并<b>随信附带全套 CE / RoHS / FCC 测试报告与证书 PDF</b>。投递后通过 WhatsApp 发送简短查收提醒。
+          </p>
+        </div>
+
+        <div class="pitch-box">
+          <div class="pitch-header">
+            <span>3）英文跟进话术 (可直接发送 · 限 100 词内)</span>
+            <button class="btn btn-sm btn-primary" onclick="copyText('pitch-text-en')">📋 复制英文</button>
+          </div>
+          <div class="pitch-content" id="pitch-text-en">${pitchEnglish}</div>
+          <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 12px; color: #475569;">
+            <b>【中文对照】</b>：嗨 ${c.contact_name || '朋友'}，顺着已确认的支架与包装方案，这是我们为您首发定制的 MOQ 阶梯：测试试单 50-100 台（便于老板呈报及市场测试）、标准大货 500 台；交付周期试单 7-10 天。随信附上完整的 CE/RoHS/FCC 报告。您看选择 50 还是 100 台试单最适合当前锁定排期？
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <h4 style="font-size: 13px; color: #1e3a8a; margin-bottom: 4px;">4）提醒设置</h4>
+          <p style="font-size: 12px; color: #334155;">
+            • <b>下次跟进日期</b>：2026-11-30（周一）上午 09:30（德国当地时间）；<br>
+            • <b>触发条件</b>：周一邮件发出 4 小时未回，WhatsApp 提醒查阅证书；若超 5 天无反馈直接升级电话攻坚。
+          </p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 13px; color: #1e3a8a; margin-bottom: 4px;">5）CTA 触发器</h4>
+          <div style="background: #f1f5f9; padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 6px;">
+            <b>邮件主题 (Email Subject)</b>: <span id="email-subj">SKN | CarPlay Smart Box MOQ, Lead Time & CE/RoHS Certificates (Ref: Bracket Confirmed)</span>
+            <button class="btn btn-sm btn-secondary" style="float: right; padding: 1px 6px;" onclick="copyText('email-subj')">复制</button>
+          </div>
+          <div style="background: #f1f5f9; padding: 10px; border-radius: 6px; font-size: 12px;">
+            <b>WhatsApp 首句</b>: <span id="wa-text">Hi ${c.contact_name || 'James'}, I’ve just emailed you the tiered MOQ options (from 50 pcs) with our CE/RoHS test reports for your boss's review—please check your inbox!</span>
+            <button class="btn btn-sm btn-secondary" style="float: right; padding: 1px 6px;" onclick="copyText('wa-text')">复制</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('ai-result-content').innerHTML = html;
+    }
+
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("已复制到剪贴板！");
+      });
+    }
+
+    // --- Modal 弹窗逻辑 ---
+    function openAddModal() {
+      editingCustomerId = null;
+      document.getElementById('modal-title').innerText = "新建客户建档 (智能实时查重)";
+      document.getElementById('f-company').value = "";
+      document.getElementById('f-domain').value = "";
+      document.getElementById('f-tier').value = "A 级客户";
+      document.getElementById('f-product').value = "CarPlay 智能盒";
+      document.getElementById('f-stage').value = "阶段 1：关键人突破";
+      document.getElementById('f-country').value = "";
+      document.getElementById('f-contact').value = "";
+      document.getElementById('f-email').value = "";
+      document.getElementById('f-whatsapp').value = "";
+      document.getElementById('f-first-date').value = TODAY_STR;
+      document.getElementById('f-target-days').value = 60;
+      document.getElementById('f-deal-date').value = "";
+      document.getElementById('f-next-action').value = "发送产品型录与公司简介";
+      document.getElementById('f-reminder-date').value = TODAY_STR;
+      document.getElementById('f-persona').value = "";
+      document.getElementById('dedup-warning').style.display = 'none';
+      document.getElementById('btn-save-client').disabled = false;
+
+      document.getElementById('client-modal').classList.add('active');
+    }
+
+    function editCustomer(cid) {
+      const c = customers.find(item => item.id === cid);
+      if (!c) return;
+      editingCustomerId = cid;
+      document.getElementById('modal-title').innerText = "编辑客户信息";
+      document.getElementById('f-company').value = c.company_name;
+      document.getElementById('f-domain').value = c.website_domain;
+      document.getElementById('f-tier').value = c.tier_level;
+      document.getElementById('f-product').value = c.product_line;
+      document.getElementById('f-stage').value = c.pipeline_stage;
+      document.getElementById('f-country').value = c.country || "";
+      document.getElementById('f-contact').value = c.contact_name || "";
+      document.getElementById('f-email').value = c.primary_email || "";
+      document.getElementById('f-whatsapp').value = c.whatsapp_number || "";
+      document.getElementById('f-first-date').value = c.first_contact_date;
+      document.getElementById('f-target-days').value = c.target_close_days;
+      document.getElementById('f-deal-date').value = c.deal_date || "";
+      document.getElementById('f-next-action').value = c.next_action;
+      document.getElementById('f-reminder-date').value = c.reminder_date;
+      document.getElementById('f-persona').value = c.persona_notes || "";
+      document.getElementById('dedup-warning').style.display = 'none';
+
+      document.getElementById('client-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('client-modal').classList.remove('active');
+    }
+
+    function saveClient() {
+      const company = document.getElementById('f-company').value.trim();
+      const domain = document.getElementById('f-domain').value.trim();
+      if (!company || !domain) {
+        alert("请完整填写客户公司名称与官网域名！");
+        return;
+      }
+
+      if (editingCustomerId) {
+        const c = customers.find(item => item.id === editingCustomerId);
+        if (c) {
+          c.company_name = company;
+          c.website_domain = domain;
+          c.tier_level = document.getElementById('f-tier').value;
+          c.product_line = document.getElementById('f-product').value;
+          c.pipeline_stage = document.getElementById('f-stage').value;
+          c.country = document.getElementById('f-country').value.trim();
+          c.contact_name = document.getElementById('f-contact').value.trim();
+          c.primary_email = document.getElementById('f-email').value.trim();
+          c.whatsapp_number = document.getElementById('f-whatsapp').value.trim();
+          c.first_contact_date = document.getElementById('f-first-date').value;
+          c.target_close_days = parseInt(document.getElementById('f-target-days').value) || 60;
+          c.deal_date = document.getElementById('f-deal-date').value || null;
+          c.next_action = document.getElementById('f-next-action').value.trim();
+          c.reminder_date = document.getElementById('f-reminder-date').value;
+          c.persona_notes = document.getElementById('f-persona').value.trim();
+        }
+      } else {
+        const newClient = {
+          id: "c_" + Date.now(),
+          company_name: company,
+          website_domain: domain,
+          tier_level: document.getElementById('f-tier').value,
+          product_line: document.getElementById('f-product').value,
+          pipeline_stage: document.getElementById('f-stage').value,
+          country: document.getElementById('f-country').value.trim(),
+          contact_name: document.getElementById('f-contact').value.trim(),
+          primary_email: document.getElementById('f-email').value.trim(),
+          whatsapp_number: document.getElementById('f-whatsapp').value.trim(),
+          first_contact_date: document.getElementById('f-first-date').value,
+          target_close_days: parseInt(document.getElementById('f-target-days').value) || 60,
+          deal_date: document.getElementById('f-deal-date').value || null,
+          days_in_stage: 1,
+          quote_date: null,
+          sample_date: null,
+          last_contact_date: TODAY_STR,
+          next_action: document.getElementById('f-next-action').value.trim(),
+          reminder_date: document.getElementById('f-reminder-date').value,
+          persona_notes: document.getElementById('f-persona').value.trim()
+        };
+        customers.unshift(newClient);
+      }
+
+      saveToStorage();
+      closeModal();
+    }
+
+    // 导出 CSV
+    function exportToCSV() {
+      let csvContent = "\uFEFF客户名称,官网域名,层级标签,产品线,当前阶段,国家,联系人,邮箱,WhatsApp,初联日期,计划成交天数,成交日期,实际使用天数,下次动作,提醒日期\n";
+      customers.forEach(c => {
+        csvContent += `"${c.company_name}","${c.website_domain}","${c.tier_level}","${c.product_line}","${c.pipeline_stage}","${c.country||''}","${c.contact_name||''}","${c.primary_email||''}","${c.whatsapp_number||''}","${c.first_contact_date}","${c.target_close_days}","${c.deal_date||''}","${calcActualDays(c)}","${c.next_action}","${c.reminder_date}"\n`;
+      });
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `SKN_Customer_Data_${TODAY_STR}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Badge 颜色样式辅助
+    function getTierBadgeClass(tier) {
+      if (tier.includes("订单")) return "tier-order";
+      if (tier.includes("样品")) return "tier-sample";
+      if (tier.includes("大客户")) return "tier-strategic";
+      if (tier.includes("A 级")) return "tier-a";
+      if (tier.includes("B 级")) return "tier-b";
+      return "tier-c";
+    }
+
+    // 全量刷新
+    function renderAllViews() {
+      renderTodos();
+      renderKanban();
+      renderDatabaseTable();
+      renderAnalytics();
+      initAISelect();
+    }
+
+    // 页面加载启动
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAllViews();
+    });
+  </script>
+</body>
+</html>

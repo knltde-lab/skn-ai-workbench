@@ -1,0 +1,15 @@
+{
+  "name": "skn-ai-workbench",
+  "version": "1.0.0",
+  "description": "Shenzhen SKN Electronic Co., Ltd - AI Customer Workbench for Automotive Electronics B2B",
+  "main": "dist/index.html",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test.js",
+    "preview": "python3 -m http.server 8080 --directory dist",
+    "deploy": "npx wrangler deploy"
+  },
+  "keywords": ["b2b", "crm", "automotive-electronics", "carplay", "cloudflare-workers"],
+  "author": "Shenzhen SKN Electronic Co., Ltd",
+  "license": "MIT"
+}
