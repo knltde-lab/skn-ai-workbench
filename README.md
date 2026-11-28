@@ -10,6 +10,26 @@
 - **Cloudflare Account ID**：`b1049b5c8041560b3f5a060465f9e373`
 - **GitHub Actions Secrets**：已配置 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`
 - **CI/CD**：`git push origin main` 自动触发构建与部署（工作流固定 Node.js 22 + Wrangler 4.169.0，以兼容 Workers Static Assets）
+- **访问控制**：密码保护已启用，密码以 Cloudflare Worker Secret `APP_PASSWORD` 存储（不在代码/仓库中）；登录签发 30 天有效的 HttpOnly 签名 Cookie。核心配置 `run_worker_first: true` 确保静态资源也走 Worker 认证。
+- **云端备份**：客户数据自动备份到 Cloudflare KV（`SKN_BACKUP`），数据变更 1.5 秒后自动同步；提供「立即备份 / 恢复」按钮。
+
+### 登录密码管理
+
+密码不在代码里，通过 Cloudflare Secret 管理。更换密码：
+
+```bash
+cd /Users/yingzi/.gemini/antigravity/scratch/skn-ai-workbench
+echo '你的新密码' | npx wrangler secret put APP_PASSWORD
+```
+
+（更换后所有已登录会话需重新输入新密码。）
+
+### 数据备份与恢复说明
+
+- 每次新建/编辑/删除客户，数据先存浏览器 localStorage，随后自动同步到云端 KV；
+- 换设备或清缓存后打开网址，登录成功会自动从云端恢复数据；
+- 也可点顶部「↩️ 恢复」手动拉取云端最新备份；
+- 「📤 导出 CSV」仍可随时导出本地文件二次留存。
 
 ---
 
