@@ -604,7 +604,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>今日重点跟进待办清单 (按 SOP 触发条件自动派发)</span>
+          <span>今日重点跟进待办清单 (仅今日排期客户)</span>
           <span style="font-size: 12px; font-weight: normal; color: var(--text-muted);">
             勾选即完成待办并更新下次跟进提醒
           </span>
@@ -1523,19 +1523,25 @@
       const container = document.getElementById('todo-list-container');
       let esc1Count = 0, esc2Count = 0, esc3Count = 0, stale180Count = 0;
       let todoListHtml = "";
+      // 只显示当天排期中的客户（周末为空），与上方每日跟进排期保持一致
+      const todayCustomers = getDailyPlan().queue.map(x => x.c);
 
-      customers.forEach(c => {
+      todayCustomers.forEach(c => {
         const actualDays = calcActualDays(c);
         if (!c.deal_date && actualDays >= 180) {
           stale180Count++;
         }
 
-        // 计算超期天数
-        const diffRemind = dateDiff(c.reminder_date, TODAY_STR);
+        // 计算超期天数：无有效提醒日期时不计为超期
+        const diffRemind = c.reminder_date ? dateDiff(c.reminder_date, localToday()) : -1;
         let escalationHtml = "";
         let overdueClass = "";
 
-        if (diffRemind > 5) {
+        if (diffRemind > 90) {
+          esc3Count++;
+          escalationHtml = `<span class="escalation-badge esc-3">提醒日期异常 (${diffRemind} 天)</span>`;
+          overdueClass = "color: #dc2626;";
+        } else if (diffRemind > 5) {
           esc3Count++;
           escalationHtml = `<span class="escalation-badge esc-3">三级预警 (超期 ${diffRemind} 天 · 主管介入)</span>`;
           overdueClass = "color: #dc2626;";
@@ -1591,13 +1597,16 @@
         `;
       });
 
-      container.innerHTML = todoListHtml || '<div style="padding: 20px; text-align: center; color: #94a3b8;">暂无待办事项</div>';
+      const emptyText = getDailyPlan().weekend
+        ? '周末不安排跟进任务，下一个工作日自动继续派发'
+        : '今日没有安排跟进客户';
+      container.innerHTML = todoListHtml || `<div style="padding: 20px; text-align: center; color: #94a3b8;">${emptyText}</div>`;
 
-      document.getElementById('count-esc-1').innerText = esc1Count;
-      document.getElementById('count-esc-2').innerText = esc2Count;
-      document.getElementById('count-esc-3').innerText = esc3Count;
-      document.getElementById('count-stale-180').innerText = stale180Count;
-      document.getElementById('todo-badge').innerText = customers.length;
+      document.getElementById('count-esc-1').textContent = esc1Count;
+      document.getElementById('count-esc-2').textContent = esc2Count;
+      document.getElementById('count-esc-3').textContent = esc3Count;
+      document.getElementById('count-stale-180').textContent = stale180Count;
+      document.getElementById('todo-badge').textContent = todayCustomers.length;
     }
 
     function completeTodo(cid) {
