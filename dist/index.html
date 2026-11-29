@@ -586,6 +586,8 @@
         <div class="daily-progress">
           <div class="daily-progress-bar"><div class="daily-progress-fill" id="daily-progress-fill" style="width:0%"></div></div>
           <span class="daily-progress-text" id="daily-progress-text">0 / 100</span>
+          <button class="btn btn-sm btn-primary" style="margin-left:auto;" onclick="exportYuntuCSV()">📤 导出云端直投邮件包 (CSV)</button>
+          <button class="btn btn-sm btn-outline" onclick="copyYuntuEmails()">📋 复制全部邮箱</button>
         </div>
         <div class="daily-list" id="daily-list-container"></div>
       </div>
@@ -1550,6 +1552,59 @@
       else c.followup_log.push(today);
       if (c.followup_log.length > 12) c.followup_log = c.followup_log.slice(-12);
       saveToStorage();
+    }
+
+    // ============ 云端直投（畅邮 DM Pro）精准分发导出 ============
+    // 云端直投无开放API，仅桌面端创建任务；对接方式：导出"精准分发"CSV，
+    // 每行一个客户：邮箱+姓名+公司+国家+产品线+轮次+主题+正文，软件内插入变量一对一发送。
+    const YUNTU_EMAIL_STEPS = [0, 2, 4, 6]; // 月方案中 4 封邮件触点（0=Day1,2=Day7,4=Day14,6=Day30）
+
+    function csvCell(v) {
+      return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    }
+
+    function buildYuntuRows() {
+      const plan = getDailyPlan();
+      return plan.queue
+        .filter(x => x.c.primary_email)
+        .map(({ c, touches }) => {
+          const steps = buildMonthPlan(c);
+          const step = steps[YUNTU_EMAIL_STEPS[touches % YUNTU_EMAIL_STEPS.length]];
+          return {
+            email: c.primary_email,
+            name: c.contact_name || c.company_name,
+            company: c.company_name || '',
+            country: c.country || '',
+            product: c.product_line || '',
+            round: (touches % YUNTU_EMAIL_STEPS.length) + 1,
+            subject: step.subject,
+            body: step.en
+          };
+        });
+    }
+
+    function exportYuntuCSV() {
+      const rows = buildYuntuRows();
+      if (!rows.length) { alert('今日排期中没有可用邮箱的客户'); return; }
+      const header = '邮箱,姓名,公司,国家,产品线,本月第几封,主题,邮件正文';
+      const csv = '\uFEFF' + header + '\n' + rows.map(r =>
+        [r.email, r.name, r.company, r.country, r.product, r.round, r.subject, r.body].map(csvCell).join(',')
+      ).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `云端直投_今日跟进_${localToday()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      alert(`已导出 ${rows.length} 位客户的专属邮件（每行独立主题+正文）。\n\n云端直投操作：新建任务 → 精准分发 → 选择此CSV → 主题/正文处插入表格变量【主题】【邮件正文】→ 提交。`);
+    }
+
+    function copyYuntuEmails() {
+      const rows = buildYuntuRows();
+      if (!rows.length) { alert('今日排期中没有可用邮箱的客户'); return; }
+      copyTextToClipboard(rows.map(r => r.email).join('\n'));
     }
 
     // --- 渲染：待办与三级升级预警 ---
