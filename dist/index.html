@@ -586,11 +586,10 @@
         <div class="daily-progress">
           <div class="daily-progress-bar"><div class="daily-progress-fill" id="daily-progress-fill" style="width:0%"></div></div>
           <span class="daily-progress-text" id="daily-progress-text">0 / 100</span>
-          <button class="btn btn-sm btn-primary" style="margin-left:auto;" onclick="sendTodayEmails()">🚀 一键发送今日邮件</button>
-          <button class="btn btn-sm btn-outline" onclick="exportYuntuCSV()">📤 导出云端直投 CSV</button>
+          <button class="btn btn-sm btn-primary" style="margin-left:auto;" onclick="exportYuntuMapi()">📮 生成畅邮 MAPI 自动发送包</button>
+          <button class="btn btn-sm btn-outline" onclick="exportYuntuCSV()">📤 导出精准分发 CSV</button>
           <button class="btn btn-sm btn-outline" onclick="copyYuntuEmails()">📋 复制邮箱</button>
         </div>
-        <div id="mail-send-progress" style="display:none;padding:12px 14px;margin-top:10px;border-radius:12px;background:#fff;border:1px solid var(--border);font-size:.82rem;"></div>
         <div class="daily-list" id="daily-list-container"></div>
       </div>
 
@@ -1611,76 +1610,183 @@
       copyTextToClipboard(rows.map(r => r.email).join('\n'));
     }
 
-    // ============ 一键直发（Resend API，经 Worker 逐封发送） ============
-    // 每封独立投递：不同客户收到各自定制的一封邮件（一邮箱一封，非群发）。
-    // Worker 免费版单请求最多 50 个子请求，这里每批 20 封，前端循环分块并显示进度。
-    const MAIL_CHUNK = 20;
+    // ============ 畅邮 MAPI 自动发送包（一邮箱一封，SaveAndSend 自动发送） ============
+    // 畅邮 DreamMail 原生协议：把邮件写成 .MAPI 纯文本文件，用 DreamMail.exe 打开即自动
+    // 生成待发邮件并按 SaveAndSend:1 自动发送。每个客户独立文件 → 逐封一对一发送。
+    // MAPI 文件要求 ANSI 编码；英文开发信为纯 ASCII（UTF-8 字节等同 ANSI），非 ASCII 一律替换为空格。
+    const MAPI_FILENAME = 'F1CBD3E77E274E85AF33018370EBDA65.MAPI';
 
-    function markDailyFollowup(cid) {
-      const c = customers.find(item => item.id === cid);
-      if (!c) return;
-      if (!Array.isArray(c.followup_log)) c.followup_log = [];
-      const today = localToday();
-      if (!c.followup_log.includes(today)) c.followup_log.push(today);
-      if (c.followup_log.length > 12) c.followup_log = c.followup_log.slice(-12);
+    function asciiOnly(s) {
+      return String(s == null ? '' : s).replace(/[^\x00-\x7F]/g, ' ');
     }
 
-    async function sendTodayEmails() {
+    function buildMapiText(row) {
+      const body = asciiOnly(row.body).replace(/\r?\n/g, '\r\n');
+      return asciiOnly([
+        'Subject:' + row.subject,
+        'To:' + row.email,
+        'Body:' + body,
+        'SaveAndClose:1',
+        'SaveAndSend:1'
+      ].join('\r\n')) + '\r\n';
+    }
+
+    function buildMapiEntries() {
       const rows = buildYuntuRows().filter(r => !r.done);
-      if (!rows.length) { alert('今日排期中没有待发送的邮件（已完成或无邮箱）'); return; }
+      return rows.map((r, i) => ({
+        path: 'MAPI/' + String(i + 1).padStart(3, '0') + '/' + MAPI_FILENAME,
+        text: buildMapiText(r),
+        to: r.email,
+        company: r.company
+      }));
+    }
 
-      // 1. 检查邮件接口是否已配置
-      let status = null;
-      try {
-        const resp = await fetch('/api/mail-status');
-        status = await resp.json();
-      } catch (e) { status = null; }
-      if (!status || !status.configured) {
-        alert('邮件接口尚未配置。\n\n需要完成两步（一次性设置）：\n1. 注册 resend.com 并把 API Key 配到 Worker：终端运行 npx wrangler secret put RESEND_API_KEY\n2. 在 Resend 后台添加域名 sknltd.com，并按提示到域名 DNS 添加 DKIM/SPF 记录\n\n配置完成后再点此按钮即可一键发送。');
-        return;
-      }
-      const fromLabel = status.from || '默认发件人';
-      const ok = confirm(`即将发送 ${rows.length} 封一对一开发信\n发件人：${fromLabel}\n\n每封邮件均为该客户定制内容（一邮箱一封独立投递）。\n发送不可撤回，确定开始吗？`);
-      if (!ok) return;
+    function buildBatScript(count) {
+      return asciiOnly([
+        '@echo off',
+        'setlocal',
+        'title SKN DreamMail batch sender - ' + count + ' emails',
+        'set "DMEXE="',
+        'if exist "%ProgramFiles%\\cyemail\\DreamMail.exe" set "DMEXE=%ProgramFiles%\\cyemail\\DreamMail.exe"',
+        'if exist "%ProgramFiles(x86)%\\cyemail\\DreamMail.exe" set "DMEXE=%ProgramFiles(x86)%\\cyemail\\DreamMail.exe"',
+        'if exist "%LOCALAPPDATA%\\cyemail\\DreamMail.exe" set "DMEXE=%LOCALAPPDATA%\\cyemail\\DreamMail.exe"',
+        'if not defined DMEXE (',
+        '  echo [!] DreamMail.exe not found in common folders.',
+        '  echo     Open this file with Notepad, edit the line below (remove "rem ")',
+        '  echo     and set the real install path of DreamMail.exe:',
+        '  rem set "DMEXE=C:\\cyemail\\DreamMail.exe"',
+        '  pause',
+        '  exit /b 1',
+        ')',
+        'echo Found DreamMail: !DMEXE!',
+        'echo Submitting ' + count + ' emails, one by one, 3 seconds apart ...',
+        'set /a n=0',
+        'for /d %%d in ("%~dp0MAPI\\*") do (',
+        '  start "" "!DMEXE!" "%%d\\' + MAPI_FILENAME + '"',
+        '  set /a n+=1',
+        '  timeout /t 3 /nobreak >nul',
+        ')',
+        'echo Done. Submitted !n! emails. Check the DreamMail outbox / sent folder.',
+        'pause'
+      ].join('\r\n')) + '\r\n';
+    }
 
-      const box = document.getElementById('mail-send-progress');
-      box.style.display = 'block';
-      const results = [];
-      let sentCount = 0, failCount = 0;
+    function buildMapiReadme(count) {
+      return `SKN 畅邮 MAPI 自动发送包 - 使用说明
+生成时间：${localToday()}
+共 ${count} 封一对一开发信（每封内容均为对应客户定制，一邮箱一封，非群发）
 
-      for (let i = 0; i < rows.length; i += MAIL_CHUNK) {
-        const chunk = rows.slice(i, i + MAIL_CHUNK);
-        box.innerHTML = `📤 正在发送：${Math.min(i + MAIL_CHUNK, rows.length)} / ${rows.length}（已成功 ${sentCount}，失败 ${failCount}）…`;
-        try {
-          const resp = await fetch('/api/send-emails', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              emails: chunk.map(r => ({ to: r.email, subject: r.subject, text: r.body, customer_id: r.cid }))
-            })
-          });
-          const data = await resp.json();
-          if (data.results) {
-            data.results.forEach(r => {
-              results.push(r);
-              if (r.ok) { sentCount++; markDailyFollowup(r.customer_id); }
-              else failCount++;
-            });
-          } else {
-            chunk.forEach(() => failCount++);
-            results.push({ to: '(本批)', ok: false, error: data.message || data.error || '请求失败' });
+使用步骤：
+1. 把整个文件夹复制到 Windows 电脑（畅邮 DM Pro 所在机器，Parallels 可直接放到 Windows 桌面或 D 盘）
+2. 打开畅邮 DM Pro，确认发信邮箱账号已登录，且「选项设置 → 自动发送」已开启
+   （即：自动发送待发邮件夹中的邮件）
+3. 双击「发送.bat」
+   - 若提示找不到畅邮路径，按提示用记事本修改 bat 中的一行路径即可
+4. 脚本每隔 3 秒提交一封，全部提交后由畅邮自动逐封发出
+5. 发送完成后，回到工作台把今日客户勾选为「已完成」
+
+注意事项：
+- MAPI/001 ~ NNN 每个文件夹是一封独立邮件，主题和正文互不相同
+- 邮件为纯文本格式（对进收件箱更友好）
+- 如需中途停止：直接关闭畅邮，或清空其「待发邮件夹」
+`;
+    }
+
+    // --- 内置 ZIP 打包器（store 模式，无压缩依赖；文件名置 UTF-8 标志位） ---
+    function utf8Encode(str) {
+      // 纯 JS UTF-8 编码，兼容无 TextEncoder 的环境
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        let code = str.charCodeAt(i);
+        if (code >= 0xD800 && code <= 0xDBFF && i + 1 < str.length) {
+          const lo = str.charCodeAt(i + 1);
+          if (lo >= 0xDC00 && lo <= 0xDFFF) {
+            code = 0x10000 + ((code - 0xD800) << 10) + (lo - 0xDC00);
+            i++;
           }
-        } catch (e) {
-          chunk.forEach(() => failCount++);
-          results.push({ to: '(本批)', ok: false, error: String(e && e.message || e) });
         }
-        saveToStorage();
+        if (code < 0x80) out.push(code);
+        else if (code < 0x800) out.push(0xC0 | (code >> 6), 0x80 | (code & 63));
+        else if (code < 0x10000) out.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
+        else out.push(0xF0 | (code >> 18), 0x80 | ((code >> 12) & 63), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
       }
+      return new Uint8Array(out);
+    }
 
-      renderDailyPlan();
-      const fails = results.filter(r => !r.ok);
-      box.innerHTML = `✅ 发送完成：成功 ${sentCount} 封，失败 ${failCount} 封。` +
-        (fails.length ? `<br>失败明细：${fails.slice(0, 8).map(f => `${f.to}（${f.error}）`).join('；')}${fails.length > 8 ? ' 等' : ''}` : '<br>所有邮件已逐一投递，跟进记录已自动勾选。');
+    function crc32(bytes) {
+      let table = crc32._t;
+      if (!table) {
+        table = crc32._t = new Int32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          table[n] = c;
+        }
+      }
+      let crc = -1;
+      for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xFF];
+      return (crc ^ -1) >>> 0;
+    }
+
+    function makeZip(entries) {
+      const enc = { encode: utf8Encode };
+      const chunks = [];
+      const central = [];
+      let offset = 0;
+      const u16 = v => [v & 255, (v >>> 8) & 255];
+      const u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+      const UTF8_FLAG = 0x0800;
+      entries.forEach(e => {
+        const nameB = enc.encode(e.path);
+        const crc = crc32(e.data);
+        const head = new Uint8Array([
+          0x50, 0x4B, 0x03, 0x04, ...u16(20), ...u16(UTF8_FLAG), ...u16(0), ...u16(0), ...u16(0),
+          ...u32(crc), ...u32(e.data.length), ...u32(e.data.length),
+          ...u16(nameB.length), ...u16(0)
+        ]);
+        chunks.push(head, nameB, e.data);
+        central.push({ nameB, crc, size: e.data.length, offset });
+        offset += head.length + nameB.length + e.data.length;
+      });
+      const cStart = offset;
+      let cSize = 0;
+      central.forEach(c => {
+        const ch = new Uint8Array([
+          0x50, 0x4B, 0x01, 0x02, ...u16(20), ...u16(20), ...u16(UTF8_FLAG), ...u16(0), ...u16(0), ...u16(0),
+          ...u32(c.crc), ...u32(c.size), ...u32(c.size),
+          ...u16(c.nameB.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(c.offset)
+        ]);
+        chunks.push(ch, c.nameB);
+        cSize += ch.length + c.nameB.length;
+      });
+      chunks.push(new Uint8Array([
+        0x50, 0x4B, 0x05, 0x06, ...u16(0), ...u16(0), ...u16(entries.length), ...u16(entries.length),
+        ...u32(cSize), ...u32(cStart), ...u16(0)
+      ]));
+      let total = 0; chunks.forEach(c => total += c.length);
+      const out = new Uint8Array(total);
+      let pos = 0;
+      chunks.forEach(c => { out.set(c, pos); pos += c.length; });
+      return out;
+    }
+
+    function exportYuntuMapi() {
+      const entries = buildMapiEntries();
+      if (!entries.length) { alert('今日排期中没有待发送的邮件（已完成或无邮箱）'); return; }
+      const enc = new TextEncoder();
+      const zipEntries = entries.map(e => ({ path: e.path, data: enc.encode(e.text) }));
+      zipEntries.push({ path: '发送.bat', data: enc.encode(buildBatScript(entries.length)) });
+      zipEntries.push({ path: '使用说明.txt', data: enc.encode(buildMapiReadme(entries.length)) });
+      const zip = makeZip(zipEntries);
+      const blob = new Blob([zip], { type: 'application/zip' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `畅邮MAPI发送包_${localToday()}_${entries.length}封.zip`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      alert(`已生成 ${entries.length} 封一对一邮件的畅邮 MAPI 发送包（每封主题+正文均为该客户定制）。\n\n下一步：\n1. 解压到 Windows 电脑（畅邮所在机器）\n2. 畅邮确认已登录发信账号、开启「自动发送」\n3. 双击「发送.bat」→ 畅邮自动逐封发送\n\n详见压缩包内「使用说明.txt」。`);
     }
 
     // --- 渲染：待办与三级升级预警 ---
