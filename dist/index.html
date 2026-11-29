@@ -680,6 +680,10 @@
               <!-- 动态载入客户下拉列表 -->
             </select>
           </div>
+          <div style="display:flex; gap:6px; margin-top:10px;" id="ai-mode-switch">
+            <button class="btn btn-sm btn-primary" id="ai-mode-month" onclick="setAIMode('month')">📅 整月跟进方案</button>
+            <button class="btn btn-sm btn-outline" id="ai-mode-single" onclick="setAIMode('single')">✉️ 单封邮件</button>
+          </div>
           
           <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
             <div style="font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 8px;" id="ai-card-title">
@@ -697,7 +701,7 @@
 
         <div class="card" id="ai-result-card">
           <div class="card-title">
-            <span>🎯 AI 跟进理由与邮件方案</span>
+            <span id="ai-result-title">🎯 AI 跟进理由与邮件方案</span>
             <span id="word-count-badge" class="badge-count" style="background: #e0f2fe; color: #0369a1; font-size: 12px;">
               英文词数: 82 词 (严格 ≤ 100 词)
             </span>
@@ -1561,13 +1565,27 @@
       loadClientForAI();
     }
 
+    function isMonthPlanCustomer(c) {
+      return c && !['订单客户', '样品单客户'].includes(c.tier_level);
+    }
+
+    let aiMode = 'month';
+
+    function setAIMode(mode) {
+      aiMode = mode;
+      loadClientForAI();
+    }
+
     function loadClientForAI() {
       const select = document.getElementById('ai-client-select');
       const cid = select.value;
       const c = customers.find(item => item.id === cid) || customers[0];
       if (!c) return;
 
-      document.getElementById('ai-card-title').innerText = `${c.company_name} (${c.country || '海外'} · ${c.contact_name || '负责人'})`;
+      const cardTitleEl = document.getElementById('ai-card-title');
+      const cardTitleText = `${c.company_name} (${c.country || '海外'} · ${c.contact_name || '负责人'})`;
+      cardTitleEl.textContent = cardTitleText;
+      cardTitleEl.innerText = cardTitleText;
       document.getElementById('ai-card-info').innerHTML = `
         <div><b>客户层级</b>: ${c.tier_level}</div>
         <div><b>意向产品</b>: ${c.product_line}</div>
@@ -1576,20 +1594,42 @@
         <div style="grid-column: 1 / -1;"><b>业务画像/阻碍</b>: ${c.persona_notes || '暂无画像备注'}</div>
       `;
 
-      // 默认渲染高精度的 AI 跟进方案
-      renderAIPitchResult(c);
+      const eligible = isMonthPlanCustomer(c);
+      const monthBtn = document.getElementById('ai-mode-month');
+      const singleBtn = document.getElementById('ai-mode-single');
+      if (monthBtn) {
+        monthBtn.style.display = eligible ? '' : 'none';
+        monthBtn.className = 'btn btn-sm ' + (aiMode === 'month' ? 'btn-primary' : 'btn-outline');
+      }
+      if (singleBtn) {
+        singleBtn.className = 'btn btn-sm ' + (aiMode === 'single' ? 'btn-primary' : 'btn-outline');
+      }
+      if (!eligible) aiMode = 'single';
+
+      if (aiMode === 'month' && eligible) {
+        renderMonthPlan(c);
+      } else {
+        const resultTitle = document.getElementById('ai-result-title');
+        if (resultTitle) {
+          resultTitle.textContent = '🎯 AI 跟进理由与邮件方案';
+          resultTitle.innerText = resultTitle.textContent;
+        }
+        renderAIPitchResult(c);
+      }
     }
 
     function triggerAIFor(cid) {
       switchTab('ai-pitch');
       document.getElementById('ai-client-select').value = cid;
+      const c = customers.find(item => item.id === cid);
+      aiMode = isMonthPlanCustomer(c) ? 'month' : 'single';
       loadClientForAI();
     }
 
     function generateAIPitch() {
       const cid = document.getElementById('ai-client-select').value;
       const c = customers.find(item => item.id === cid);
-      if (c) renderAIPitchResult(c);
+      if (c) { aiMode = 'single'; loadClientForAI(); }
     }
 
     function copyText(elementId) {
@@ -1597,6 +1637,255 @@
       navigator.clipboard.writeText(text).then(() => {
         alert("已复制到剪贴板！");
       });
+    }
+
+    // ============ 未回复客户 · 30 天跟进邮件方案 ============
+    // 适用：行业精准大客户 / A级 / B级 / C级（订单客户与样品单客户不走此方案）
+    function planSignal(c) {
+      const t = ((c.persona_notes || '') + ' ' + (c.next_action || '') + ' ' + (c.pipeline_stage || '')).toLowerCase();
+      if (/logo|品牌|贴牌|oem|odm|定制|私牌|自有品牌/.test(t))
+        return { en: 'I noted your focus on private-label and custom packaging options.', zh: '我注意到您重点关注自有品牌与定制包装。' };
+      if (/价格|报价|price|quote|moq|数量|首单|成本/.test(t))
+        return { en: 'I noted your focus on price and first-order quantity.', zh: '我注意到您关注价格与首单数量。' };
+      if (/样|sample|测试|test/.test(t))
+        return { en: 'I noted you would like to check samples before committing.', zh: '我注意到您希望先寄样测试再决定。' };
+      if (/车型|兼容|fitment|解码|线束|安装/.test(t))
+        return { en: 'I noted the fitment and installation requirements you mentioned.', zh: '我注意到您提到的车型适配与安装要求。' };
+      if (/市场|market|澳洲|australia|欧洲|europe/.test(t))
+        return { en: `I noted your focus on the ${c.country || 'overseas'} market.`, zh: `我注意到您主要面向${c.country || '海外'}市场。` };
+      return { en: 'I am reaching out with a few options that may fit your current range.', zh: '我联系您是想提供几个可能适合您现有产品线的方案。' };
+    }
+
+    function buildMonthPlan(c) {
+      const ctx = productContext(c);
+      const name = c.contact_name ? c.contact_name.split(' ')[0] : 'there';
+      const company = c.company_name || 'your company';
+      const market = c.country || 'your market';
+      const sig = planSignal(c);
+      const sigOff = 'Best regards,\nClaire\nShenzhen SKN Electronic Co., Ltd\nwww.sknltd.com | WhatsApp: +86 13480959470';
+      const valueEn = 'At SKN Electronics we keep MOQ low, hold stock, support custom logo and packaging, and can provide CE/RoHS/FCC documents on request.';
+      const valueZh = '在 SKN Electronics，我们保持低 MOQ、备有现货、支持定制 LOGO 与包装，需要时也可提供 CE/RoHS/FCC 认证文件。';
+
+      const steps = [
+        {
+          day: 'Day 1', channel: '邮件', reason: '产品服务类 #01 推广最新产品',
+          tip: '复述客户场景 → 给 1–2 个 SKN 价值点 → 问品类和市场 → 给一个小动作。不要直接群发全目录。',
+          subject: `New ${c.product_line || 'car accessories'} options for ${company}`,
+          en: `Hi ${name},
+
+${sig.en}
+
+We have just launched our latest ${ctx.en}. For dash frames, coverage includes 2,000+ models with original clips, wiring harness and a plug-and-play decoder; CarPlay boxes support custom logo and packaging.
+
+To send the right pages, could you confirm which line fits your range - dash frames or CarPlay smart boxes - and which market you are planning for?
+
+Reply with those two points and I will send 3 matching models with MOQ and FOB.
+
+${valueEn}
+
+${sigOff}`,
+          zh: `嗨 ${name}：
+
+${sig.zh}
+
+我们刚推出最新的${ctx.zh}。专用框覆盖 2000+ 车型，配原车卡扣、线束和解码盒，即插即用；CarPlay 智能盒支持定制 LOGO 和包装。
+
+为了发给您真正需要的页面，能否确认您做的是车载专用框还是 CarPlay 智能盒，以及目标市场？
+
+回复这两点，我会发 3 个匹配型号的 MOQ 和 FOB。
+
+${valueZh}
+
+此致
+Claire`
+        },
+        {
+          day: 'Day 3', channel: 'WhatsApp', reason: '推广活动类 #13 样品试用邀请（轻量触达）',
+          tip: '一条图片消息 + 二选一，不追问、不谈大折扣。客户不回就按 Day 7 走。',
+          subject: `3 quick options for ${company}`,
+          en: `Hi ${name}, one quick visual from our latest range: 3 dash-frame options for ${market}, MOQ from 20 pcs, samples ready this week. Would you prefer Option A (model-specific kit) or Option B (universal kit)? Reply A or B and I will send the spec sheet.`,
+          zh: `嗨 ${name}，发一张最新产品的图：3 款专用框方案，面向${market}，MOQ 20 片起，本周可寄样。您更倾向 A（专用车型套件）还是 B（通用套件）？回复 A 或 B，我发规格表给您。`
+        },
+        {
+          day: 'Day 7', channel: '邮件（预约 10 分钟电话）', reason: '产品服务类 #07 提供定制化产品方案',
+          tip: '电话三步：确认方便 → 封闭式问题锁定品类和数量 → 约寄样或发规格。不方便通话就直接回复两个答案。',
+          subject: `A 10-minute call to confirm the right ${ctx.en.includes('CarPlay') ? 'CarPlay box' : 'dash frame'} for ${company}`,
+          en: `Hi ${name},
+
+${sig.en}
+
+Could we do a 10-minute call next week to confirm two things: which line you are reviewing - dash frames or CarPlay smart boxes - and the quantity you have in mind for a first trial?
+
+If a call is not convenient, just reply with the line and quantity and I will send 3 options with MOQ, lead time and a sample plan.
+
+${valueEn}
+
+${sigOff}`,
+          zh: `嗨 ${name}：
+
+${sig.zh}
+
+下周能否安排 10 分钟通话，确认两件事：您现在看的是车载专用框还是 CarPlay 智能盒，以及首单预计数量？
+
+不方便通话也没关系，直接回复品类和数量，我就发 3 个方案的 MOQ、交期和寄样计划。
+
+${valueZh}
+
+此致
+Claire`
+        },
+        {
+          day: 'Day 10', channel: 'LinkedIn', reason: '市场趋势类 #12 分析消费者需求的新趋势',
+          tip: '用市场信号建立专业信任，价值先行，不逼单。适合触达品类经理/决策人。',
+          subject: `A market snapshot for ${company}'s 2026 range`,
+          en: `Hi ${name},
+
+More distributors in ${market} are adding wireless CarPlay retrofit to their 2026 range. I thought this might be relevant to your category planning.
+
+Sharing our CarPlay spec sheet and CE/RoHS/FCC documents for your review. If useful, I can send 2 pages for your mid-high range.
+
+Would a quick look at those two pages help?
+
+${sigOff}`,
+          zh: `嗨 ${name}：
+
+越来越多${market}经销商在 2026 产品线里加入无线 CarPlay 改装方案，我想这对您的品类规划可能有参考价值。
+
+先发我们的 CarPlay 规格表和 CE/RoHS/FCC 文件供您审阅。如果有用，我可以再发 2 页面向中高端市场的方案。
+
+看看这两页对您有帮助吗？
+
+此致
+Claire`
+        },
+        {
+          day: 'Day 14', channel: '邮件', reason: '反馈收集类 #01 了解客户对新产品的期望',
+          tip: '用 1/2/3 三选一替代开放式长问卷；明确给客户“later”这个低成本退出选项。',
+          subject: `Quick question: what matters most to your ${market} customers?`,
+          en: `Hi ${name},
+
+I have not heard back yet, so I will keep this short and useful.
+
+Which matters most to your customers right now: 1) model coverage, 2) installation speed, or 3) private-label packaging? Reply 1/2/3 and I will send the matching 2-page overview instead of the full catalogue.
+
+If the timing is wrong, just reply "later" and I will close this round.
+
+${sigOff}`,
+          zh: `嗨 ${name}：
+
+还没收到您的回复，我就写短一点。
+
+您客户现在最看重哪一点：1）车型覆盖，2）安装速度，还是 3）自有品牌包装？回复 1/2/3，我发对应的 2 页简介，而不是整本目录。
+
+如果时机不合适，回复"later"即可，我就先结束这一轮。
+
+此致
+Claire`
+        },
+        {
+          day: 'Day 21', channel: '邮件', reason: '问题解决类 #05 兼容性与安装支持',
+          tip: '把沉默当作技术顾虑处理：主动提供适配确认和寄样，问一个具体动作。',
+          subject: `Fitment support for ${company}'s vehicle range`,
+          en: `Hi ${name},
+
+If fitment or installation is the reason this has stalled, we can help. Our team can confirm exact models, clips, wiring harness and decoder options before you commit, and arrange samples so you can check the fit yourself.
+
+Could you send the vehicle models or configuration you are reviewing? I will come back with a compatibility check and 3 options.
+
+${valueEn}
+
+${sigOff}`,
+          zh: `嗨 ${name}：
+
+如果迟迟没有推进是因为车型适配或安装问题，我们可以帮忙。在您决定之前，我们可以先确认具体车型、卡扣、线束和解码盒方案，并安排寄样让您亲自验证安装效果。
+
+能否发我您正在看的车型或配置？我会回复适配确认和 3 个方案。
+
+${valueZh}
+
+此致
+Claire`
+        },
+        {
+          day: 'Day 30', channel: '邮件（收尾）', reason: '反馈收集类 · 礼貌收尾留门',
+          tip: '不逼单、不道歉式追问；给一个可回复的动作，并说明 30 天后按新信号唤醒。',
+          subject: `Closing the loop - 3 options whenever you are ready`,
+          en: `Hi ${name},
+
+I will close the loop for now so I do not keep filling your inbox.
+
+If dash frames or CarPlay boxes fit your next season, reply "samples" and I will send 3 options with MOQ, lead time and a sample plan. Otherwise, I will check back in 30 days with any new models.
+
+Thank you for your time.
+
+${sigOff}`,
+          zh: `嗨 ${name}：
+
+我先把这一轮收尾，不再继续打扰您。
+
+如果下个季度车载专用框或 CarPlay 智能盒适合您的产品线，回复"samples"，我就发 3 个方案的 MOQ、交期和寄样计划。否则我 30 天后再带着新款信息联系您。
+
+感谢您的时间。
+
+此致
+Claire`
+        }
+      ];
+      return steps;
+    }
+
+    function renderMonthPlan(c) {
+      const plan = buildMonthPlan(c);
+      window._monthPlan = plan;
+      const title = document.getElementById('ai-result-title');
+      if (title) { title.textContent = '📅 AI 整月跟进邮件方案（未回复客户）'; title.innerText = title.textContent; }
+      const badge = document.getElementById('word-count-badge');
+      if (badge) {
+        badge.textContent = `共 ${plan.length} 个触达点 · 30 天`;
+        badge.style.background = '#e0f2fe';
+        badge.style.color = '#0369a1';
+      }
+      const days = calcActualDays(c);
+      const html = `
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:12px; font-size:12px; color:#475569; line-height:1.7;">
+          <b>适用对象</b>：${c.tier_level}（非订单/样品客户）　|　<b>在途</b>：${days} 天<br>
+          <b>方案逻辑</b>：产品价值 → 样品窗口 → 定制方案 → 市场趋势 → 需求反馈 → 技术解忧 → 礼貌收尾。每次只问一个问题、只给一个小动作。
+        </div>
+        <div style="margin-bottom:12px;">
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="copyAllMonthEmails()">📋 一键复制整月全部邮件（主题+正文）</button>
+        </div>
+        ${plan.map((s, i) => `
+          <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:12px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <b style="color:#1e3a8a; font-size:13px;">${s.day} · ${s.channel}</b>
+              <span style="font-size:11px; color:#0369a1; background:#e0f2fe; padding:2px 6px; border-radius:4px;">${s.reason}</span>
+            </div>
+            <div style="font-size:11px; color:#64748b; margin-bottom:8px;">💡 ${s.tip}</div>
+            <div style="font-size:12px; color:#334155; margin-bottom:4px;"><b>Subject:</b> ${s.subject}</div>
+            <div class="pitch-box" style="margin-bottom:8px;">
+              <div class="pitch-header">
+                <span>英文正文</span>
+                <button class="btn btn-sm btn-outline" onclick="copyMonthEmail(${i})">📋 复制本封</button>
+              </div>
+              <div class="pitch-content" id="month-en-${i}" style="white-space:pre-wrap; font-size:12px; line-height:1.6;">${s.en}</div>
+            </div>
+            <div style="background:#f1f5f9; border-radius:6px; padding:10px; font-size:11px; color:#475569; white-space:pre-wrap; line-height:1.6;">${s.zh}</div>
+          </div>
+        `).join('')}
+      `;
+      document.getElementById('ai-result-content').innerHTML = html;
+    }
+
+    function copyMonthEmail(i) {
+      const s = window._monthPlan && window._monthPlan[i];
+      if (!s) return;
+      copyTextToClipboard(`Subject: ${s.subject}\n\n${s.en}`);
+    }
+
+    function copyAllMonthEmails() {
+      const plan = window._monthPlan || [];
+      const text = plan.map((s, i) => `===== ${i + 1}. ${s.day} · ${s.channel} · ${s.reason} =====\nSubject: ${s.subject}\n\n${s.en}\n\n【中文对照】\n${s.zh}`).join('\n\n---\n\n');
+      copyTextToClipboard(text);
     }
 
     // --- Modal 弹窗逻辑 ---
