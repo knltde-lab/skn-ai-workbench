@@ -171,6 +171,82 @@ async function parseForm(request) {
   }
 }
 
+// ============ 邮件直发（Resend API，一邮箱一封、内容逐客户定制） ============
+// 前端每批最多 20 封（Cloudflare Workers 免费版单请求子请求上限 50，留余量）
+const MAIL_BATCH_LIMIT = 20;
+
+function mailLogKey(dateStr) {
+  return `mail:log:${dateStr}`;
+}
+
+async function sendOneEmail(env, mail) {
+  const from = env.MAIL_FROM || "SKN Electronic <onboarding@resend.dev>";
+  const payload = {
+    from,
+    to: [mail.to],
+    subject: mail.subject,
+    text: mail.text,
+  };
+  try {
+    const resp = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (resp.ok) {
+      return { to: mail.to, customer_id: mail.customer_id || "", ok: true, id: data.id || "" };
+    }
+    return {
+      to: mail.to, customer_id: mail.customer_id || "", ok: false,
+      error: data.message || data.name || `HTTP ${resp.status}`,
+    };
+  } catch (err) {
+    return { to: mail.to, customer_id: mail.customer_id || "", ok: false, error: String(err && err.message || err) };
+  }
+}
+
+async function handleSendEmails(request, env) {
+  if (!env.RESEND_API_KEY) {
+    return jsonResponse({ error: "mail_not_configured", message: "RESEND_API_KEY 未配置" }, 503);
+  }
+  let body;
+  try { body = await request.json(); } catch (_) { body = {}; }
+  const emails = Array.isArray(body.emails) ? body.emails : [];
+  if (!emails.length) {
+    return jsonResponse({ error: "empty payload: emails[]" }, 400);
+  }
+  if (emails.length > MAIL_BATCH_LIMIT) {
+    return jsonResponse({ error: `batch too large: max ${MAIL_BATCH_LIMIT} per request` }, 400);
+  }
+  for (const m of emails) {
+    if (!m || typeof m.to !== "string" || !m.to.includes("@") ||
+        typeof m.subject !== "string" || typeof m.text !== "string") {
+      return jsonResponse({ error: "invalid email item: need {to, subject, text}" }, 400);
+    }
+  }
+  // 逐封顺序发送（天然符合 Resend 速率限制，且保证每封独立投递）
+  const results = [];
+  for (const mail of emails) {
+    results.push(await sendOneEmail(env, mail));
+  }
+  const sent = results.filter(r => r.ok).length;
+  // 按天落 KV 日志（best-effort，供后台追溯）
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const key = mailLogKey(day);
+    const prev = await env.SKN_BACKUP.get(key, "text");
+    const log = prev ? JSON.parse(prev) : [];
+    log.push({ at: new Date().toISOString(), sent, failed: results.length - sent, results });
+    if (log.length > 40) log.splice(0, log.length - 40);
+    await env.SKN_BACKUP.put(key, JSON.stringify(log));
+  } catch (_) { /* logging must never block sending */ }
+  return jsonResponse({ ok: true, sent, failed: results.length - sent, results });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -253,6 +329,20 @@ export default {
         env.SKN_BACKUP.put(BACKUP_META_KEY, savedAt),
       ]);
       return jsonResponse({ ok: true, saved_at: savedAt, count: customers.length });
+    }
+
+    // 邮件发送状态检查（是否已配置 Resend）
+    if (path === "/api/mail-status" && request.method === "GET") {
+      return jsonResponse({
+        configured: Boolean(env.RESEND_API_KEY),
+        from: env.MAIL_FROM || null,
+        batch_limit: MAIL_BATCH_LIMIT,
+      });
+    }
+
+    // 逐封发送邮件（每批最多 20 封，前端负责分块与进度）
+    if (path === "/api/send-emails" && request.method === "POST") {
+      return handleSendEmails(request, env);
     }
 
     // Static assets, only reachable after authentication

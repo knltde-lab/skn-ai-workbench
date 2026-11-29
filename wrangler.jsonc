@@ -16,6 +16,9 @@
       "id": "f987fadef05543d1b829d770fd8be0dc"
     }
   ],
+  "vars": {
+    "MAIL_FROM": "Claire | SKN Electronic <claire@sknltd.com>"
+  },
   "observability": {
     "enabled": true
   }
