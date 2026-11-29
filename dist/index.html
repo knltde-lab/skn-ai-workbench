@@ -675,7 +675,7 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-title">
-            <span>选择客户档案自动生成 AI 跟进方案</span>
+            <span>选择客户 → 自动匹配《268个跟进理由》→ 生成邮件</span>
             <select id="ai-client-select" class="form-control" style="width: 280px;" onchange="loadClientForAI()">
               <!-- 动态载入客户下拉列表 -->
             </select>
@@ -691,13 +691,13 @@
           </div>
 
           <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;" onclick="generateAIPitch()">
-            <span>✨ 运行 AI 客户跟进智能诊断与话术生成</span>
+            <span>✨ ✨ 智能匹配跟进理由 + 生成可直接发送的邮件</span>
           </button>
         </div>
 
         <div class="card" id="ai-result-card">
           <div class="card-title">
-            <span>🎯 AI 跟进决策方案输出</span>
+            <span>🎯 AI 跟进理由与邮件方案</span>
             <span id="word-count-badge" class="badge-count" style="background: #e0f2fe; color: #0369a1; font-size: 12px;">
               英文词数: 82 词 (严格 ≤ 100 词)
             </span>
@@ -1592,91 +1592,6 @@
       if (c) renderAIPitchResult(c);
     }
 
-    function renderAIPitchResult(c) {
-      const isJames = c.contact_name && c.contact_name.includes("James");
-      
-      const pitchEnglish = isJames ? 
-`Hi James,
-
-Following up on the confirmed bracket and packaging for the CarPlay Smart Box, here are our MOQ options tailored for your initial rollout:
-
-- Trial Batch: 50–100 pcs (to facilitate your boss's review & market test)
-- Standard MOQ: 500 pcs (custom packaging included)
-- Lead Time: 7–10 days for trial; 20 days for batch
-
-Attached are our complete CE, RoHS, and FCC test reports for your compliance file.
-
-Would a 50 or 100-unit trial run work best to lock in production schedule?
-
-Best regards,
-SKN Electronic Team` :
-`Hi ${c.contact_name || 'Sir/Madam'},
-
-Following up on your interest in our ${c.product_line}, we have prepared our flexible MOQ and production timeline for your evaluation:
-
-- Trial Order: 50-100 pcs for market validation
-- Custom Bulk MOQ: 500 pcs with OEM packaging
-- Full certifications (CE/RoHS) ready for submission
-
-Could you let us know if a 50-unit trial fits your initial rollout plan?
-
-Best regards,
-SKN Electronic Co., Ltd`;
-
-      const words = pitchEnglish.trim().split(/\s+/).length;
-      document.getElementById('word-count-badge').innerText = `英文词数: ${words} 词 (严格 ≤ 100 词)`;
-
-      const html = `
-        <div style="margin-bottom: 16px;">
-          <h4 style="font-size: 13px; color: #1e3a8a; margin-bottom: 4px;">1）判断：当前状态与可能卡点</h4>
-          <p style="font-size: 13px; color: #334155; line-height: 1.6;">
-            • <b>当前状态</b>：客户已认可产品方案与包装配件，目前正停留在关键商务谈判阶段（问询 MOQ）。初联 ${calcActualDays(c)} 天，处于向采购立项跨越的最核心窗口。<br>
-            • <b>核心卡点</b>：采购主管与老板双人决策，德国买家极为看重合法合规（CE/RoHS）与确定交期；需一套小批量试单阶梯方案供其向老板呈报。
-          </p>
-        </div>
-
-        <div style="margin-bottom: 16px;">
-          <h4 style="font-size: 13px; color: #1e3a8a; margin-bottom: 4px;">2）下一步动作 (唯一指定核心动作)</h4>
-          <p style="font-size: 13px; color: #334155; line-height: 1.6;">
-            通过 <b>Email</b> 投递《CarPlay 智能盒定制阶梯 MOQ 方案与交期承诺》，并<b>随信附带全套 CE / RoHS / FCC 测试报告与证书 PDF</b>。投递后通过 WhatsApp 发送简短查收提醒。
-          </p>
-        </div>
-
-        <div class="pitch-box">
-          <div class="pitch-header">
-            <span>3）英文跟进话术 (可直接发送 · 限 100 词内)</span>
-            <button class="btn btn-sm btn-primary" onclick="copyText('pitch-text-en')">📋 复制英文</button>
-          </div>
-          <div class="pitch-content" id="pitch-text-en">${pitchEnglish}</div>
-          <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 12px; color: #475569;">
-            <b>【中文对照】</b>：嗨 ${c.contact_name || '朋友'}，顺着已确认的支架与包装方案，这是我们为您首发定制的 MOQ 阶梯：测试试单 50-100 台（便于老板呈报及市场测试）、标准大货 500 台；交付周期试单 7-10 天。随信附上完整的 CE/RoHS/FCC 报告。您看选择 50 还是 100 台试单最适合当前锁定排期？
-          </div>
-        </div>
-
-        <div style="margin-bottom: 16px;">
-          <h4 style="font-size: 13px; color: #1e3a8a; margin-bottom: 4px;">4）提醒设置</h4>
-          <p style="font-size: 12px; color: #334155;">
-            • <b>下次跟进日期</b>：2026-11-30（周一）上午 09:30（德国当地时间）；<br>
-            • <b>触发条件</b>：周一邮件发出 4 小时未回，WhatsApp 提醒查阅证书；若超 5 天无反馈直接升级电话攻坚。
-          </p>
-        </div>
-
-        <div>
-          <h4 style="font-size: 13px; color: #1e3a8a; margin-bottom: 4px;">5）CTA 触发器</h4>
-          <div style="background: #f1f5f9; padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 6px;">
-            <b>邮件主题 (Email Subject)</b>: <span id="email-subj">SKN | CarPlay Smart Box MOQ, Lead Time & CE/RoHS Certificates (Ref: Bracket Confirmed)</span>
-            <button class="btn btn-sm btn-secondary" style="float: right; padding: 1px 6px;" onclick="copyText('email-subj')">复制</button>
-          </div>
-          <div style="background: #f1f5f9; padding: 10px; border-radius: 6px; font-size: 12px;">
-            <b>WhatsApp 首句</b>: <span id="wa-text">Hi ${c.contact_name || 'James'}, I’ve just emailed you the tiered MOQ options (from 50 pcs) with our CE/RoHS test reports for your boss's review—please check your inbox!</span>
-            <button class="btn btn-sm btn-secondary" style="float: right; padding: 1px 6px;" onclick="copyText('wa-text')">复制</button>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('ai-result-content').innerHTML = html;
-    }
-
     function copyText(elementId) {
       const text = document.getElementById(elementId).innerText;
       navigator.clipboard.writeText(text).then(() => {
@@ -1835,6 +1750,340 @@ SKN Electronic Co., Ltd`;
       renderAllViews();
       initBackup();
     });
+
+    // ============ 268 理由智能跟进引擎 (SKN B2B 场景适配) ============
+    // 理由库来源：《跟进客户的268个理由》手册，已剔除不适用于B2B的个性跟进类
+    const REASON_LIB = [{"c":"产品","n":1,"t":"推广最新产品","e":"We have some exciting new products on promotion! Would you like to check out our latest offerings? Let me know, and I’ll send you the details. Looking forward to your reply!","h":"强调新品和优惠，并留钩子，把细节留到客户回复后。"},{"c":"产品","n":2,"t":"介绍产品新功能","e":"We’ve recently upgraded our product with new features designed to enhance efficiency. Would you like to learn how these improvements can benefit your business?","h":"强调产品优化带来的实际业务价值。"},{"c":"产品","n":3,"t":"提醒产品维护周期","e":"Just a quick reminder that your product is due for routine maintenance to ensure optimal performance. Let us know a convenient time, and we’ll arrange everything for you!","h":"专业且利他的提醒方式，突出了维护的重要性。"},{"c":"产品","n":4,"t":"提供产品使用技巧","e":"Did you know that our product has advanced features that can further enhance your experience? Let us share some expert tips on how to maximize its potential!","h":"通过“expert tips”提升价值感，增强客户粘性。"},{"c":"产品","n":5,"t":"询问产品使用反馈","e":"We value your feedback! How has our product been performing for you? Your insights will help us continue improving to serve you better.","h":"强调客户意见的重要性，提高客户的参与感，提前预防客诉。"},{"c":"产品","n":6,"t":"提供产品升级选项","e":"We now offer an upgraded version of our product with enhanced features. Would you like to explore how it can further improve your operations?","h":"直接展示升级的价值，引导客户兴趣。"},{"c":"产品","n":7,"t":"提供定制化产品方案","e":"We understand that every business has unique needs. We’d love to offer a tailored solution that aligns with your specific requirements. Can we schedule a call to discuss further?","h":"强调个性化定制服务，增加吸引力。"},{"c":"产品","n":8,"t":"分享产品成功案例","e":"Many of our clients have achieved great success with our product. Would you be interested in learning about their strategies and results?","h":"利用客户成功案例增加说服力。"},{"c":"产品","n":9,"t":"提醒产品保修期","e":"Your product warranty is about to expire. We’d love to assist you in making the most of our support services while they’re still available. How can we help?","h":"友好的提醒方式，增强服务意识。"},{"c":"产品","n":10,"t":"提供产品配套配件","e":"To enhance your product’s functionality, we offer a range of compatible accessories. Would you like to explore the available options?","h":"通过附加价值提升销售机会。"},{"c":"产品","n":11,"t":"组织产品使用培训","e":"Maximizing your team's efficiency with our product is important to us. We're offering a comprehensive training session to help them fully utilize its capabilities. Would you be interested in joining?","h":"强调培训的重要性，提供附加价值。"},{"c":"产品","n":12,"t":"提供产品维护合同","e":"To ensure your product runs smoothly for years to come, we offer a maintenance contract that includes regular check-ups and priority support. Would you like to explore this option?","h":"通过“长期稳定”突出维护合同的价值，吸引客户关注。"},{"c":"产品","n":13,"t":"提供产品升级优惠","e":"As a valued customer, you’re eligible for an exclusive discount on upgrading to our latest model. This upgrade includes enhanced features and improved performance. Let me know if you're interested!","h":"通过“专属优惠”提升客户对升级的兴趣。"},{"c":"产品","n":14,"t":"询问产品改进建议","e":"We continuously improve our products based on customer feedback. If you have any suggestions for enhancements, we'd love to hear your thoughts!","h":""},{"c":"产品","n":15,"t":"提供产品安全更新","e":"To keep your product secure and up to date, we regularly release important updates. We recommend upgrading to the latest version at your earliest convenience. Let us know if you need any assistance!","h":""},{"c":"产品","n":16,"t":"提供产品使用数据分析","e":"We can provide in-depth usage analytics to help you understand your product's performance and identify areas for optimization. Would you be interested in receiving these insights?","h":"强调数据的价值和深入的分析，帮助客户更高效使用产品。"},{"c":"产品","n":17,"t":"提供产品维护和升级服务","e":"To ensure your product remains in peak condition, we offer both maintenance and upgrade services tailored to your needs. Let’s discuss a plan that works best for your business!","h":""},{"c":"产品","n":18,"t":"介绍产品保险服务","e":"We’ve introduced a product insurance service to safeguard your investment and minimize potential downtime. Would you like more details on how it works?","h":""},{"c":"产品","n":19,"t":"提供产品性能优化建议","e":"Our team of experts can provide customized recommendations to optimize your product's performance. Let’s schedule a time to discuss how we can help!","h":"强调“专家建议”以增加信任感，吸引客户参与。"},{"c":"产品","n":20,"t":"提供产品使用权扩展服务","e":"As your business expands, we can offer extended usage rights to ensure our product continues to meet your growing needs. Let’s discuss how we can support your growth!","h":"通过“业务增长”切入，强调公司对客户长期发展的支持。"},{"c":"产品","n":21,"t":"提供产品兼容性检查","e":"To ensure seamless integration with your existing systems, we can perform a compatibility check with our product. Would this be of interest to you?","h":""},{"c":"产品","n":22,"t":"提供产品定制服务","e":"We understand that off-the-shelf solutions may not always meet your specific needs. We offer customization services to tailor our product to your exact requirements. Can we explore this together?","h":"提供定制服务，展现公司对客户个性化需求的关注。"},{"c":"产品","n":23,"t":"提供产品使用效率分析","e":"We can analyze your product usage efficiency to identify areas for improvement and enhance overall productivity. Would this be helpful to you?","h":"提供使用效率分析，帮助客户提升运营效率。"},{"c":"产品","n":24,"t":"提供产品安全培训","e":"To ensure safe operation, we offer product safety training for your team. Would you be interested in scheduling a session?","h":"提供安全培训，体现公司对客户安全和员工培训的重视。"},{"c":"产品","n":25,"t":"提供产品维护和清洁指南","e":"Proper maintenance and cleaning are key to extending product lifespan. We can provide a detailed guide to help you keep your product in top condition. Would you like a copy?","h":"提供维护和清洁指南，展现公司对产品长期性能的关注。"},{"c":"产品","n":26,"t":"提供产品升级咨询","e":"With the latest technological advancements, we can provide expert advice on upgrading your current product to stay ahead of the competition. Would you be open to discussing this?","h":"提供升级咨询，帮助客户保持行业领先地位。"},{"c":"产品","n":27,"t":"提供产品性能监控服务","e":"We can implement a performance monitoring service to ensure your product operates at peak efficiency. Would you like more details on this?","h":"提供性能监控，帮助客户优化产品使用效果。"},{"c":"产品","n":28,"t":"提供产品配件和消耗品","e":"To keep your product running smoothly, we offer a range of accessories and consumables. Would you like us to send you a recommended list?","h":"提供配件和消耗品，支持客户的持续运营。"},{"c":"产品","n":29,"t":"提供产品维护和保养计划","e":"To extend your product’s lifespan, we recommend a regular maintenance plan. Let’s discuss how we can tailor this to your needs.","h":"提供维护计划，帮助客户优化产品长期价值。"},{"c":"产品","n":30,"t":"提供产品使用反馈奖励计划","e":"We value your feedback and offer a rewards program for customers who provide constructive insights on our product. Would you like to participate?","h":"鼓励客户提供反馈，提升用户参与度和忠诚度。"},{"c":"产品","n":31,"t":"提供产品升级和扩展服务","e":"As your business grows, we can upgrade and expand your product’s capabilities to meet new demands. Shall we explore how we can support you?","h":"提供升级和扩展服务，助力客户业务发展。"},{"c":"产品","n":32,"t":"提供产品使用案例分享","e":"We have success stories from businesses like yours using our product effectively. Would you be interested in learning how they achieved great results?","h":"通过案例分享增强客户信心，提供实际应用参考。"},{"c":"产品","n":33,"t":"提供产品性能保证","e":"We are confident in our product’s performance and offer a performance guarantee. If any issues arise, we’re here to resolve them quickly.","h":"提供性能保障，增强客户信赖感。"},{"c":"产品","n":34,"t":"提供产品使用培训视频","e":"We’ve created training videos to help you maximize our product’s potential. Would you like access to these resources?","h":"提供培训视频，方便客户自主学习，提高使用效率。"},{"c":"产品","n":35,"t":"提供产品维护周期延长服务","e":"For continuous support, we offer an option to extend your product’s maintenance period. Would you like to explore this?","h":"延长维护周期，提高客户使用体验。"},{"c":"产品","n":36,"t":"提供产品使用效率跟踪","e":"We can track and analyze your product’s efficiency to help optimize operations. Would this be valuable for you?","h":"提供使用效率跟踪，助力客户优化管理。"},{"c":"产品","n":37,"t":"提供产品性能优化研讨会","e":"We’re hosting a workshop on optimizing product performance. Would you like to join and gain insights on maximizing your results?","h":"提供研讨会，帮助客户提升使用效果。"},{"c":"产品","n":38,"t":"提供产品使用权限扩展","e":"As your team grows, we can expand product usage rights to accommodate more users. Shall we discuss how to implement this?","h":"支持企业规模增长，提供灵活使用方案。"},{"c":"产品","n":39,"t":"提供产品维护和支持套餐","e":"We offer comprehensive support packages, including regular maintenance and technical assistance. Would you like more details?","h":"提供维护支持，确保客户无忧使用产品。"},{"c":"产品","n":40,"t":"提供产品性能基准测试","e":"We can conduct a benchmark test to evaluate your product’s performance and identify areas for improvement. Would this be of interest to you?","h":"提供基准测试，帮助客户优化产品表现。"},{"c":"产品","n":41,"t":"提供产品使用情况跟踪","e":"We can provide regular updates on your product’s performance and usage. Would you like to set up this tracking service?","h":"提供持续跟踪，助力客户优化管理。"},{"c":"产品","n":42,"t":"提供产品升级和扩展咨询","e":"As technology evolves, we can advise on upgrading and expanding your product’s capabilities. Would you be open to discussing this?","h":"提供咨询，帮助客户保持竞争力。"},{"c":"市场","n":1,"t":"分享最新的市场研究报告","e":"We've just released a new market research report packed with valuable insights that could support your strategic decisions. Would you like a summary of the key findings?","h":""},{"c":"市场","n":2,"t":"讨论新兴市场趋势","e":"Emerging trends are reshaping the industry landscape. I’d love to discuss these shifts with you and explore how we can navigate them together. When would be a good time to connect?","h":""},{"c":"市场","n":3,"t":"提供行业领先企业的案例分析","e":"Industry leaders are setting new benchmarks for success. I have case studies that could provide valuable insights for your next strategic move. Would you be interested?","h":""},{"c":"市场","n":4,"t":"分析消费者行为变化","e":"Consumer preferences are evolving rapidly. Let’s explore these shifts and discuss how we can align our strategies to meet new demands. Would you be open to a conversation?","h":""},{"c":"市场","n":5,"t":"讨论全球经济对行业的影响","e":"Global economic shifts are impacting businesses worldwide. I’d like to share our analysis on key challenges and opportunities—shall we set up a meeting?","h":""},{"c":"市场","n":6,"t":"提供定制化的市场趋势报告","e":"To better support your business, we can create a tailored market trends report based on your specific needs. Let’s discuss the details and get started.","h":""},{"c":"市场","n":7,"t":"分享行业大会的见解和发现","e":"We recently attended a major industry conference and gathered key insights that could be valuable for your business. Would you like to hear more?","h":""},{"c":"市场","n":8,"t":"讨论行业技术创新","e":"Technology is transforming our industry at an unprecedented pace. Let’s discuss the latest advancements and how they can drive growth for your business. Are you available for a quick chat?","h":""},{"c":"市场","n":9,"t":"分析竞争对手的市场策略","e":"Our latest analysis reveals that several competitors have adopted new market strategies. Let’s explore how you can stay ahead of the competition. Would you be interested in a discussion?","h":""},{"c":"市场","n":10,"t":"提供市场趋势的季度更新","e":"Keeping up with market trends is essential for success. We offer quarterly updates with key industry insights—would you like to receive them?","h":""},{"c":"市场","n":11,"t":"探讨行业法规变化的影响","e":"Recent regulatory changes could have a significant impact on our industry. Let’s discuss how these changes may affect your operations and strategize accordingly. Can we set up a time to talk?","h":""},{"c":"市场","n":12,"t":"分析消费者需求的新趋势","e":"Consumer demands are shifting, and we’ve identified new trends that could be relevant to your business. Let’s discuss how to capitalize on these trends. Are you free for a call next week?","h":""},{"c":"市场","n":13,"t":"讨论全球供应链的变化","e":"Global supply chain disruptions are a key concern. I’d like to discuss how we can mitigate these risks and ensure business continuity. Can we arrange a meeting to explore this?","h":""},{"c":"市场","n":14,"t":"提供行业增长预测","e":"We’ve conducted a growth forecast for our industry, and the results may interest you. I’d be happy to walk you through the projections and discuss their implications for your business.","h":""},{"c":"市场","n":15,"t":"分享行业领袖的观点和见解","e":"Industry leaders are sharing their perspectives on the future of our sector. I can send you a compilation of their insights. Would you find this useful?","h":""},{"c":"市场","n":16,"t":"讨论可持续性和环保趋势","e":"Sustainability and environmental concerns are increasingly important. Let’s discuss how your business can stay ahead of these trends and embrace eco- friendly practices. Can we schedule a time to talk?","h":""},{"c":"市场","n":17,"t":"提供数字化转型的市场分析","e":"Digital transformation is reshaping the market landscape. I’d like to share our analysis on this and discuss how your business can leverage digital solutions. Shall we set up a call?","h":""},{"c":"市场","n":18,"t":"探讨新兴市场的机遇","e":"Emerging markets present new opportunities for growth. Let’s explore these possibilities and how we can support your expansion plans. Can we arrange a time to discuss?","h":""},{"c":"市场","n":19,"t":"分享行业技术展会的亮点","e":"We’ve attended a major industry technology exhibition and would like to share the highlights with you. These insights could be valuable for your strategic planning. Can we discuss over a call?","h":"模板话术参考 We’ve attended a major industry technology exhibition and would like to share the highlights with you. These insights could be valuable for your strategic planning. Can we discuss over a call? 话术中文翻译 我们参加了一个重要的行业技术展览会，并想与您分享亮点。这些洞察可能对您的战 略规划有价值。我们可以电话讨论吗？ 亮点: 展现公司对技术创新的关注，并为客户提供战略决策所需的第一手信息。"},{"c":"市场","n":20,"t":"讨论行业内的合作和并购趋势","e":"Mergers and acquisitions are shaping the industry landscape. Let’s discuss how these trends might impact your business and how we can navigate them together. Are you available for a discussion?","h":""},{"c":"市场","n":21,"t":"分析行业内的新兴技术应用","e":"New technologies are transforming our industry. I'd like to share some case studies of successful implementations and discuss potential applications for your business. Can we arrange a time to talk?","h":"通过分析新兴技术应用，展现公司对行业创新的敏感度，帮助客户了解如何通过技术 提升竞争力。"},{"c":"市场","n":22,"t":"讨论行业内的消费者行为预测","e":"Consumer behavior predictions can guide our marketing strategies. I've gathered some forecasts that might align with your target audience. Shall we discuss these findings?","h":"通过讨论消费者行为预测，帮助客户精准捕捉市场趋势，制定符合目标受众的营销策 略。"},{"c":"市场","n":23,"t":"提供行业趋势的月度简报","e":"We publish a monthly industry trends briefing to keep our clients informed. May I add you to the distribution list to ensure you stay up-to-date?","h":""},{"c":"市场","n":24,"t":"探讨行业内的跨国合作机会","e":"Cross-border collaborations are becoming more common in our industry. Let's explore potential partnerships that could benefit your business. Can we set up a time to discuss?","h":""},{"c":"市场","n":25,"t":"分析行业内的季节性趋势变化","e":"Seasonal trends can significantly affect our industry. I'd like to share our analysis on upcoming seasonal shifts and how you can prepare for them. Would you be interested in a discussion?","h":""},{"c":"市场","n":26,"t":"讨论行业内的社交媒体营销趋势","e":"Social media marketing trends are constantly evolving. Let's discuss the latest strategies and how they can enhance your brand's online presence. Are you available for a call next week?","h":""},{"c":"市场","n":27,"t":"提供行业竞争格局的分析报告","e":"We've conducted an analysis of the competitive landscape in our industry. I'd be happy to share this report and discuss its implications for your business strategy. Can we schedule a meeting?","h":""},{"c":"市场","n":28,"t":"探讨行业内的技术标准和协议更新","e":"Updates in technical standards and protocols can affect how we operate. Let's discuss the recent changes and how we can adapt to them. Are you free for a call this week?","h":""},{"c":"市场","n":29,"t":"分享行业内的供应链管理最佳实践","e":"Effective supply chain management is crucial for success. I can share some best practices from our industry and discuss how they can be applied to your operations. Shall we set up a call?","h":""},{"c":"市场","n":30,"t":"讨论行业内的消费者体验创新","e":"Innovative consumer experiences are driving customer loyalty. Let's explore the latest trends in customer experience and how we can enhance it for your brand. Can we arrange a time to talk?","h":""},{"c":"市场","n":31,"t":"分析行业内的新兴市场细分","e":"Emerging market segments are unlocking exciting growth opportunities. Let's explore how we can strategically target these segments to accelerate your business expansion. Are you available for a brief strategic discussion?","h":""},{"c":"市场","n":32,"t":"讨论行业内的消费者信任和品牌忠诚度趋势","e":"Consumer trust and brand loyalty are becoming essential for long-term success. I'd love to share some proven strategies that can help strengthen these areas for your business. How about we dive into this together?","h":""},{"c":"市场","n":33,"t":"提供行业特定的技术发展预测","e":"We've forecasted some key technological advancements that will shape our industry in the coming years. Let’s explore how these trends align with your innovation goals. Can we set up a meeting to discuss?","h":""},{"c":"市场","n":34,"t":"探讨行业内的多元化和包容性趋势","e":"Diversity and inclusion are increasingly central to business success in our industry. I'd love to discuss how your business can leverage these values to drive growth and enhance its reputation. Are you open to a discussion?","h":""},{"c":"市场","n":35,"t":"分享行业内的消费者教育和参与策略","e":"Engaging and educating your consumers is vital for building lasting brand loyalty. Let me share some successful strategies we've seen in our industry. Would you like to discuss how we can apply them to your brand?","h":""},{"c":"市场","n":36,"t":"讨论行业内的数据分析和洞察趋势","e":"Data-driven insights are becoming critical to making informed business decisions. Let’s talk about how we can use data to optimize your business results. How about we set up a call?","h":""},{"c":"市场","n":37,"t":"提供行业市场细分的增长预测","e":"We’ve conducted growth forecasts for different market segments. Let’s go through these insights and explore how they can unlock new opportunities for your business. Are you open to a conversation?","h":"通过行业市场细分的增长预测，体现了公司对市场的深刻理解，并帮助客户识别并抓 住即将到来的增长机会。"},{"c":"市场","n":38,"t":"探讨行业内的人工智能和自动化趋势","e":"AI and automation are rapidly transforming our industry. Let’s discuss how these technologies could streamline your operations and create new avenues for growth. Are you available for a quick chat?","h":""},{"c":"市场","n":39,"t":"分析行业内的全球化和本地化策略","e":"Globalization and localization are essential in today’s competitive landscape. Let’s explore how your business can strike the right balance between global and local approaches to maximize impact. Can we set up a time to discuss?","h":""},{"c":"市场","n":40,"t":"分享行业内的客户反馈和市场调研结果","e":"We’ve gathered valuable customer feedback and market research that could offer fresh insights for your business. Would you be interested in a detailed discussion about these findings?","h":""},{"c":"市场","n":41,"t":"讨论行业内的可持续性发展策略","e":"Sustainability is becoming a major focus in our industry. Let’s discuss how integrating sustainable practices into your business can meet consumer expectations and boost your brand reputation. How about a meeting?","h":""},{"c":"市场","n":42,"t":"提供行业内部的创新商业模式案例","e":"Innovative business models are disrupting the market, and I’d like to share some of the most effective examples from our industry. Let’s discuss how these could be adapted to your business. Would you be interested in exploring this further?","h":""},{"c":"市场","n":43,"t":"分析行业内的消费者个性化需求趋势","e":"Consumers are increasingly seeking personalized experiences. Let’s discuss how your business can tailor its products or services to meet this growing demand. Are you open to a meeting to dive into this?","h":""},{"c":"市场","n":44,"t":"分享行业内的数字化转型成功案例","e":"Digital transformation is at the heart of success in today’s business landscape. I’d love to share some inspiring success stories from our industry and discuss how you can initiate your own digital transformation. Would you be open to a conversation?","h":""},{"c":"市场","n":45,"t":"讨论行业内的跨国运营挑战与机遇","e":"Expanding across borders brings both challenges and new opportunities. Let’s explore how your business can navigate these effectively and unlock its global potential. Would you be open to setting up a meeting?","h":""},{"c":"推广","n":1,"t":"介绍限时折扣活动","e":"We're currently offering a limited-time discount on our products. It could be a great opportunity for you to stock up. Would you like to learn more?","h":"通过限时折扣激发客户的紧迫感，促使他们抓住优惠机会。"},{"c":"推广","n":2,"t":"邀请参加新产品发布会","e":"We're excited about our new product launch. As a valued customer, we'd love for you to join and experience it first. Can I reserve a spot for you?","h":""},{"c":"推广","n":3,"t":"提供专属促销代码","e":"As a token of appreciation, I’d like to offer you an exclusive promotional code for your next purchase. How does that sound?","h":""},{"c":"推广","n":4,"t":"宣布季节性促销活动","e":"With the season changing, we've launched a promotion that fits your business needs. Would you like to hear more details?","h":""},{"c":"推广","n":5,"t":"提供捆绑销售优惠","e":"We've put together a special bundle with our best-selling products at a discounted price. Would you be interested?","h":""},{"c":"推广","n":6,"t":"推广会员专享活动","e":"We’ve launched a membership program offering exclusive benefits and discounts. Let’s discuss how you can benefit from it.","h":""},{"c":"推广","n":7,"t":"提醒即将到期的促销活动","e":"I wanted to remind you that our promotion is ending soon. Don’t miss the chance to save. Shall we review the details together?","h":"增加客户的购买紧迫感，促进销售。"},{"c":"推广","n":8,"t":"提供推荐新客户的奖励计划","e":"We’ve launched a referral program where you can earn rewards for introducing new clients. Would you like to learn more?","h":"鼓励客户推广品牌，扩大客户基础。"},{"c":"推广","n":9,"t":"宣布特殊节日促销","e":"In celebration of [Holiday], we’re offering special deals. I’m sure you’ll find something that suits your needs. Can I send you the details?","h":"利用节日促销激发客户的购买兴趣。"},{"c":"推广","n":10,"t":"提供首次购买优惠","e":"We offer a special discount for first-time buyers. I'd be happy to help you choose the best products. Are you ready to give us a try?","h":"通过首次购买优惠吸引新客户，降低尝试成本。"},{"c":"推广","n":11,"t":"推出忠诚客户奖励计划","e":"We’ve launched a loyalty rewards program to thank valued customers like you. Let’s go over the benefits and how you can start earning rewards today.","h":"增强客户归属感，鼓励持续购买，提高客户终身价值。"},{"c":"推广","n":12,"t":"举办客户专属促销活动","e":"We’re hosting an exclusive sale for our top customers. I believe you’ll find the deals attractive. Would you like an invitation?","h":"提升客户尊贵感，增强品牌忠诚度，增加销售转化。"},{"c":"推广","n":13,"t":"提供样品试用或免费试用服务","e":"We’re offering free samples/trials of our new products. It’s a great way to experience the quality firsthand. Would you like to try them?","h":"降低购买风险，提高客户对新产品的接受度。"},{"c":"推广","n":14,"t":"宣布合作伙伴联合促销","e":"We’ve partnered with [Partner Company] for a special promotion. I think you’ll love the combined offers. Want to go over the details?","h":"整合资源，为客户提供更大价值，同时扩大品牌影响力。"},{"c":"推广","n":15,"t":"推出节日限定产品或服务","e":"We’ve launched limited-edition products/services for [Holiday]. They’re only available for a short time. Interested in checking them out?","h":"利用节日氛围制造稀缺感，提升销售转化率。"},{"c":"推广","n":16,"t":"提供老客户回馈优惠","e":"As a thank-you for your support, we’re offering a special discount for returning customers. Can I send you the details?","h":"增强客户忠诚度，提高复购率。"},{"c":"推广","n":17,"t":"介绍新用户推荐奖励","e":"We’ve introduced a referral program where you can earn rewards by recommending us to your friends. Would you like more details?","h":"鼓励客户口碑传播，扩大品牌影响力。"},{"c":"推广","n":18,"t":"提供定制化促销方案","e":"We can create a customized promotion tailored to your needs. Let’s discuss how we can make this work for you.","h":"满足客户个性化需求，增强合作黏性，提高成交率。"},{"c":"推广","n":19,"t":"宣布产品升级或服务改进的促销活动","e":"With our recent product upgrades and service improvements, we’re offering a special promotion. Can I walk you through the offers?","h":"展示品牌持续创新，提升客户体验和满意度。"},{"c":"推广","n":20,"t":"提供跨产品类别的折扣","e":"We’re offering discounts across multiple product categories. It’s a great chance to explore new products at a lower price. Want me to send the product list?","h":"鼓励客户尝试新产品，增加整体销售额。"},{"c":"推广","n":21,"t":"推出季节性产品特别促销","e":"The season is here, and we have special promotions on seasonal products tailored to your needs. Would you like more details?","h":"满足客户的季节性需求，提高产品相关性，增加销售机会。"},{"c":"推广","n":22,"t":"提供会员积分加倍活动","e":"For a limited time, loyalty members earn double points on purchases. It’s a great way to maximize rewards! Shall we discuss how to get started?","h":"激励客户增加购买频率，提升客户忠诚度和品牌粘性。"},{"c":"推广","n":23,"t":"宣布限时闪购活动","e":"We’re hosting a 24-hour flash sale with big discounts on popular products. It’s a great time to grab a deal! Ready to shop?","h":"营造紧迫感，刺激客户快速下单，提高短期销售额。"},{"c":"推广","n":24,"t":"提供特定节日的特别优惠","e":"In celebration of [Holiday], we’re offering exclusive discounts on [Product/Service]. Would you like to take advantage of this limited-time offer?","h":"结合节日营销，提升客户的购买意愿和品牌互动度。"},{"c":"推广","n":25,"t":"推出新产品预售促销","e":"We’re launching a special pre-sale for our new product. Order now to enjoy an exclusive discount! Would you like to secure your spot?","h":"激发市场期待，提前锁定销量，提高新品上市成功率。"},{"c":"推广","n":26,"t":"提供老产品清仓促销","e":"We’re clearing out older inventory with major discounts to make room for new arrivals. Want me to send you the details?","h":"加速库存周转，提供高性价比选择，吸引价格敏感客户。"},{"c":"推广","n":27,"t":"推出买一赠一促销活动","e":"Our buy-one-get-one promotion is live! It’s a great way to stock up or try something new. Would you like to grab this deal?","h":"刺激客户囤货和尝试新产品，提升客单价和销量。"},{"c":"推广","n":28,"t":"提供定制服务的特别折扣","e":"For a limited time, we’re offering discounts on customized services. Let’s create something tailored just for you. Interested?","h":"满足客户个性化需求，提高客户粘性和满意度。"},{"c":"推广","n":29,"t":"宣布合作伙伴的共同促销活动","e":"We’ve partnered with [Partner Company] for an exclusive co-promotion. There are great deals you won’t want to miss! Want the details?","h":"借助合作伙伴资源，提升市场渗透率，为客户提供更多价值。"},{"c":"推广","n":30,"t":"提供首次尝试新产品的特别优惠","e":"First-time users of our new product get an exclusive discount! It’s the perfect chance to try something innovative. Want to give it a go?","h":"降低尝试新产品的门槛，促进市场接受度，培养潜在回购用户。"},{"c":"推广","n":31,"t":"节日主题促销","e":"The holiday season is here! We’ve launched exclusive [Festival] deals—want to check them out?","h":"结合节日氛围和季节性需求，营造购买热情，提升客户参与感。"},{"c":"推广","n":32,"t":"特定客户定制促销","e":"We’ve tailored a special promotion for [Industry/Segment] clients. It’s highly relevant to your business—shall we discuss?","h":"展现对客户行业需求的深度理解，提供个性化服务，增强客户信任感。"},{"c":"推广","n":33,"t":"产品升级促销","e":"Upgrade to our latest version with a special trade-in deal. Want to see how much you can save?","h":"鼓励客户升级至最新产品，以优惠刺激转化，提升用户体验和满意度。"},{"c":"推广","n":34,"t":"增值优惠","e":"Bundle up and save! Get discounts on additional products and services. Want to explore your options?","h":"提升客单价，通过优惠激励客户购买更多产品或服务，增强粘性。"},{"c":"推广","n":35,"t":"社交媒体互动促销","e":"We’re running a social media giveaway—win discounts or free products! Have you seen our latest post?","h":"提升品牌社交媒体互动率，扩大曝光，同时吸引客户参与并促进转化。"},{"c":"推广","n":36,"t":"季节性服务套餐","e":"We’ve designed seasonal service packages to match your current needs. Want the details?","h":"提供应季服务方案，让客户感受到贴心关怀，提高复购率。"},{"c":"推广","n":37,"t":"老客户专属感谢活动","e":"As a valued customer, you get exclusive appreciation perks. Let me walk you through the benefits!","h":"增强客户归属感，提升忠诚度，促进长期合作。"},{"c":"推广","n":38,"t":"新产品预览体验","e":"Be among the first to try our newest product at an exclusive preview event. Want to join?","h":"营造稀缺感和专属体验，提升客户兴趣，增加新品曝光度。"},{"c":"推广","n":39,"t":"社区/团体专属优惠","e":"We’ve partnered with [Community/Group] to offer exclusive discounts. As a member, you qualify—want more info?","h":"借助社区影响力，精准触达目标群体，提升品牌认同感和用户粘性。"},{"c":"推广","n":40,"t":"节日礼品卡/优惠券","e":"Get festive with our holiday gift cards and coupons—perfect for gifts or personal shopping. Want some?","h":"提升客户节日购物体验，激发购买意愿，促进销售增长。"},{"c":"推广","n":41,"t":"环保产品促销","e":"We're offering special deals on our eco-friendly products—save money while making a sustainable choice! Want the details?","h":"通过环保促销，展现企业社会责任，吸引关注可持续消费的客户。"},{"c":"推广","n":42,"t":"定制礼品包装服务","e":"Make your gifts extra special! We offer custom gift wrapping for the holidays. Interested in adding a personal touch?","h":"提升客户购物体验，增加产品附加值，吸引节日送礼需求。"},{"c":"推广","n":43,"t":"季度最佳销售者奖励","e":"Congrats! As a top performer, you're eligible for our exclusive quarterly rewards. Let’s go over the perks!","h":"激励销售团队，提升业绩，同时增强忠诚度和荣誉感。"},{"c":"推广","n":44,"t":"会员专属早鸟优惠","e":"Exclusive for our members: early bird discounts on new arrivals! Want to grab the best deals first?","h":"提升会员计划吸引力，增强客户粘性和购买意愿。"},{"c":"推广","n":45,"t":"节日倒计时促销","e":"Our holiday countdown is on—daily deals you won’t want to miss! Need the schedule?","h":"营造紧迫感和购物乐趣，吸引客户持续关注，提高转化率。"},{"c":"反馈","n":1,"t":"询问产品使用体验","e":"We value your opinion and would love to hear about your experience using our product. Can we schedule a brief call to discuss your thoughts?","h":"通过询问产品使用体验，展现公司对客户满意度的关注，并为客户提供表达意见的机 会。"},{"c":"反馈","n":2,"t":"收集客户对服务流程的反馈","e":"Our goal is to provide seamless service, and we'd love to hear your feedback on our process. Do you have any suggestions for improvement?","h":""},{"c":"反馈","n":3,"t":"了解客户对新产品的期望","e":"We’re always innovating, and your insights on what you’d like to see in future products are invaluable. Can we schedule a time to discuss?","h":""},{"c":"反馈","n":4,"t":"征询客户对市场活动的看法","e":"We’d like to ensure our marketing efforts align with your preferences. Could we get your perspective on our recent campaigns?","h":"通过征询客户对市场活动的看法，帮助公司调整市场策略，更好地吸引和服务目标客 户。"},{"c":"反馈","n":5,"t":"收集客户对价格策略的意见","e":"We’re reviewing our pricing strategy and would appreciate your input. How do you feel about our current pricing, and do you see any room for improvement?","h":"通过收集价格策略的意见，公司能够更好地平衡成本与客户满意度，制定合理的定 价。"},{"c":"反馈","n":6,"t":"了解客户对竞争对手产品的看法","e":"To better understand the market, we’d like to know your thoughts on our competitors' products. How do you think we compare, and where do you see opportunities for us?","h":""},{"c":"反馈","n":7,"t":"询问客户对改进措施的反馈","e":"We’ve implemented changes based on previous feedback and are keen to know if they’ve made a positive difference for you. Can we discuss your experience?","h":"通过询问改进措施的反馈，展现公司对客户意见的重视，并持续提升服务质量。"},{"c":"反馈","n":8,"t":"收集客户对客户服务的满意度评价","e":"We strive to provide excellent customer service. Could you rate your satisfaction with our service team and share any areas where we can improve?","h":"通过收集客户服务满意度评价，公司能够及时了解服务团队的表现，并采取措施提升 服务水平。"},{"c":"反馈","n":9,"t":"征询客户对产品包装的意见","e":"We’re always looking to improve how we present our products. Your feedback on our packaging would be really helpful. What are your thoughts?","h":"通过征询客户对产品包装的意见，公司能够改善产品外观和用户体验，提升产品吸引 力。"},{"c":"反馈","n":10,"t":"了解客户对产品功能的实际需求","e":"We want to make sure our product features meet your needs. Could you share how you typically use our product and if there are any additional features you’d find useful?","h":"通过了解客户对产品功能的需求，帮助公司优化产品设计，满足市场需求。"},{"c":"反馈","n":11,"t":"收集客户对产品改进的具体建议","e":"We’re committed to improving based on customer feedback. If you have any specific suggestions for enhancements, we’d love to hear them.","h":"通过收集具体改进建议，展现公司对客户意见的重视，并用以指导产品优化。"},{"c":"反馈","n":12,"t":"了解客户对新推出的服务的接受度","e":"We recently launched a new service and would love to hear your thoughts on its effectiveness. How has it been for you so far?","h":"通过了解客户对新服务的接受度，帮助公司评估服务的市场表现，及时调整内容。"},{"c":"反馈","n":13,"t":"询问客户对产品使用过程中的问题反馈","e":"We want to ensure a smooth experience. If you’ve faced any issues with our product, please let us know so we can address them promptly.","h":"通过询问产品使用中的问题，展现公司对客户体验的关注，并及时解决问题，提升满 意度。"},{"c":"反馈","n":14,"t":"收集客户对市场趋势的看法","e":"Your perspective on market trends is valuable to us. We’d love to hear your thoughts on the current market landscape and how it may impact our industry.","h":"通过收集客户对市场趋势的看法，公司能够更好地理解市场动态，制定相应战略。"},{"c":"反馈","n":15,"t":"了解客户对产品线的满意度","e":"We’d like to hear about your overall satisfaction with our product line. Are there any areas where you feel we could improve?","h":"通过了解客户对产品线的满意度，公司可以评估产品组合的表现并探索改进空间。"},{"c":"反馈","n":16,"t":"征询客户对客户忠诚度计划的意见","e":"We’re always looking to improve our loyalty program. Do you have any ideas on how we can make it more rewarding for you?","h":"通过征询客户对忠诚度计划的意见，公司能够更好地满足客户需求，提升客户忠诚 度。"},{"c":"反馈","n":17,"t":"收集客户对销售策略的反馈","e":"We value your feedback on our sales approach. Do you think there’s anything we could do differently to serve you better?","h":"通过收集销售策略的反馈，公司可以优化销售流程，提高客户满意度和销售效率。"},{"c":"反馈","n":18,"t":"了解客户对售后服务的评价","e":"We’re committed to excellent after-sales support. Could you share your experience with our after-sales service and any suggestions for improvement?","h":"通过了解客户对售后服务的评价，公司能够及时改进服务流程，提升客户满意度。"},{"c":"反馈","n":19,"t":"询问客户对产品培训和支持的需求","e":"We want to ensure you get the most out of our products. Are there any specific training or support needs we can assist with?","h":"通过了解客户的培训和支持需求，公司能够提供个性化服务，帮助客户更好地使用产 品。"},{"c":"反馈","n":20,"t":"收集客户对市场推广活动的反馈","e":"We’d love to hear your thoughts on our recent marketing campaigns. Did you find them engaging, and how can we improve future initiatives?","h":"通过收集市场推广活动的反馈，公司能够了解活动效果，调整未来的市场策略。"},{"c":"反馈","n":21,"t":"了解客户对产品包装和运输的满意度","e":"We’re constantly improving our packaging and shipping processes. Could you share your satisfaction with these aspects and any suggestions for enhancement?","h":"通过了解客户对包装和运输的满意度，公司确保产品到达时的完好无损，提升购物体 验。"},{"c":"反馈","n":22,"t":"征询客户对产品目录或服务清单的意见","e":"We’re always open to refining our product and service offerings. Would you mind sharing your thoughts on our current catalog and how we could better meet your needs?","h":"通过征询客户对产品目录的意见，公司能够更好地了解市场需求并优化产品组合。"},{"c":"反馈","n":23,"t":"收集客户对客户服务代表的评价","e":"Our customer service representatives are here to assist. We’d value your feedback on their performance. Have you had any notable experiences, positive or negative?","h":"通过收集客户对服务代表的评价，公司可以评估并提升服务质量。"},{"c":"反馈","n":24,"t":"询问客户对产品安装和设置过程的看法","e":"We want the installation and setup process to be as smooth as possible. Could you share your experience and any areas for improvement?","h":"通过询问安装和设置过程的反馈，公司能简化流程，降低客户使用障碍。"},{"c":"反馈","n":25,"t":"了解客户对产品维护和升级服务的满意度","e":"We’re committed to providing ongoing support for our products. How satisfied are you with our maintenance and upgrade services? Are there any additional services you’d like to see?","h":"通过了解客户对维护和升级服务的满意度，公司可以确保长期产品性能，并探索增值 服务机会。"},{"c":"反馈","n":26,"t":"收集客户对公司网站和应用的使用反馈","e":"Our digital platforms are crucial to the customer experience. We'd love to hear your feedback on using our website and apps, and how we can make them more user-friendly.","h":"通过收集对公司网站和应用的反馈，优化在线体验并提高客户互动质量。"},{"c":"反馈","n":27,"t":"询问客户对公司社交媒体内容的看法","e":"We’re interested in your opinion on our social media content. Does it resonate with you, and are there any topics you’d like to see more of?","h":""},{"c":"反馈","n":28,"t":"了解客户对公司品牌形象和市场定位的看法","e":"Our brand image and market positioning are key to our success. We’d appreciate your thoughts on how we’re perceived in the market and any suggestions for improvement.","h":"通过了解客户对品牌形象的看法，公司能够调整策略，更好满足市场需求。"},{"c":"反馈","n":29,"t":"征询客户对公司参与行业展会和活动的评价","e":"We value your feedback on our participation in industry exhibitions and events. How did you find our presence, and is there anything specific you'd like us to focus on in the future?","h":"通过了解客户对公司在行业活动中的表现，公司可以优化未来的参与策略。"},{"c":"反馈","n":30,"t":"收集客户对公司社会责任和可持续发展实践","e":"We’re committed to responsible business practices and sustainability. We’d like to hear your thoughts on our initiatives in these areas and any suggestions you may have.","h":""},{"c":"反馈","n":31,"t":"询问客户对产品定制选项的满意度","e":"We’ve noticed that customization is important to our clients. Could you share your satisfaction level with the customization options we provide and any areas where you think we could improve?","h":""},{"c":"反馈","n":32,"t":"收集客户对产品使用教程和指南的反馈","e":"We strive to make our product easy to use, and your feedback on our user guides and tutorials is crucial. Have you found them helpful, and are there any additional resources you'd like us to consider?","h":""},{"c":"反馈","n":33,"t":"了解客户对公司响应速度和问题解决能力的评价","e":"We aim to respond quickly and effectively to our clients' needs. How would you rate our responsiveness and problem-solving capabilities, and are there any areas where you feel we could be more efficient?","h":""},{"c":"反馈","n":34,"t":"征询客户对公司提供的市场分析报告的看法","e":"Our market analysis reports are designed to keep you informed about industry trends. What are your thoughts on the reports we've provided, and are there any specific insights you'd like to see more of?","h":""},{"c":"反馈","n":35,"t":"收集客户对公司参与活动和慈善事业意见","e":"We believe in giving back to the community and supporting charitable causes. We'd appreciate your input on our involvement in these activities and any initiatives you think we should consider.","h":""},{"c":"反馈","n":36,"t":"询问客户对公司提供在线资源和工具的评价","e":"We offer a range of online resources and tools to assist our clients. How have you found these, and are there any additional tools you think would be beneficial?","h":"通过收集对在线资源和工具的反馈，公司可以提升资源的效用，并根据客户需求增加 或优化工具。"},{"c":"反馈","n":37,"t":"了解客户对公司提供的多语言服务的满意度","e":"We pride ourselves on offering services in multiple languages to cater to our diverse client base. How satisfied are you with the language services we provide, and are there any other languages you'd like us to consider?","h":""},{"c":"反馈","n":38,"t":"征询客户对公司提供的忠诚度奖励和激励措","e":"Our loyalty rewards and incentives are designed to show our appreciation for your continued support. How do you feel about these programs, and are there any changes you'd like to see?","h":""},{"c":"反馈","n":39,"t":"收集客户对公司提供的培训活动的反馈","e":"We offer training and educational events to help our clients get the most out of our products and services. Could you share your experience with these events and any suggestions for future topics?","h":""},{"c":"反馈","n":40,"t":"询问客户对公司提供的技术支持服务的评价","e":"We understand that technical support and consulting are essential for the successful use of our products. How would you rate our support and consulting services, and are there any areas where you feel we could provide more value?","h":"通过收集客户对技术支持和咨询服务的评价，公司能够确保服务质量并根据客户反馈 进一步提升服务效果。"},{"c":"反馈","n":41,"t":"了解客户对公司文化和价值观的认同程度","e":"Our company culture and values are at the heart of everything we do. We're interested in understanding how well these resonate with you and if there are any areas you feel we could better align with your own values.","h":""},{"c":"反馈","n":42,"t":"征询客户对公司改进措施的反馈","e":"We've implemented several improvements based on past feedback, and we're eager to hear if these changes have positively impacted your experience with us.","h":""},{"c":"反馈","n":43,"t":"收集客户对公司未来发展和创新方向的意见","e":"As we look to the future, we'd love to hear your thoughts on the direction you'd like to see us take in terms of innovation and growth.","h":""},{"c":"反馈","n":44,"t":"询问客户对公司参与行业论坛和研讨会评价","e":"We regularly participate in industry forums and seminars to stay connected with our clients and the market. Could you share your experience with these events and any feedback you may have?","h":""},{"c":"反馈","n":45,"t":"了解客户对公司提供案例研究和成功故事看","e":"We share case studies and success stories to illustrate the effectiveness of our products and services. How have you found these, and are there any specific examples you'd like to see more of?","h":"通过了解客户对公司提供的案例研究和成功故事的看法，公司能够确保这些内容的相 关性和吸引力，并根据客户的反馈提供更多实际应用示例，增强客户信任感。"},{"c":"问题","n":1,"t":"解决客户反馈的产品操作问题","e":"We've received feedback about some operational challenges with our product. I'd like to discuss these with you and ensure we address them effectively.","h":""},{"c":"问题","n":2,"t":"提供产品兼容性问题的解决方案","e":"We understand that compatibility issues can be frustrating. Our team has developed solutions for the concerns you've raised. Can we walk through them together?","h":""},{"c":"问题","n":3,"t":"处理客户报告的产品质量问题","e":"We've been made aware of some quality concerns with our product. We're committed to resolving these for you. Let's discuss the next steps.","h":"通过处理质量问题，展现公司对产品质量的承诺，以及愿意为客户提供高质量产品的 责任感。"},{"c":"问题","n":4,"t":"回应客户对产品性能的疑问","e":"We value your satisfaction with our product's performance. If you have any doubts or questions, I'm here to clarify and provide additional information.","h":"回应客户的疑问，展现公司对客户关切的理解与重视，增强客户对产品性能的信心。"},{"c":"问题","n":5,"t":"解决客户遇到的技术支持难题","e":"We're here to provide technical support whenever you need it. If there are any issues that have been difficult to resolve, let's work through them together.","h":"通过解决技术支持问题，展现公司对客户需求的敏捷响应及提供专业技术支持的能 力。"},{"c":"问题","n":6,"t":"提供针对市场反馈的产品改进措施","e":"Based on market feedback, we've identified areas for product improvement. I'd like to share these updates with you and gather your thoughts.","h":"通过分享产品改进措施，展现公司对市场反馈的重视，以及持续提升产品和服务的态 度。"},{"c":"问题","n":7,"t":"解决客户对产品使用效果的担忧","e":"We recognize that achieving desired results is crucial. If you're not seeing the outcomes you expect, let's discuss how we can improve the situation.","h":"通过解决客户的效果担忧，展现公司对客户成功的承诺，并提升客户对产品的信任。"},{"c":"问题","n":8,"t":"处理客户关于产品维护的疑问","e":"We know that product maintenance is essential for long-term performance. If you have any questions or concerns about maintenance, I'm here to assist.","h":"通过解答产品维护疑问，展现公司对客户长期使用产品的关心，并提供专业支持。"},{"c":"问题","n":9,"t":"回应客户关于产品安全问题的关切","e":"Product safety is our top priority. If you have any concerns or have heard about any safety issues, let's discuss them and ensure your peace of mind.","h":"通过回应安全问题的关切，展现公司对客户安全的高度重视，并加强对产品质量管理 的透明度。"},{"c":"问题","n":10,"t":"解决客户对产品升级过程的困惑","e":"We understand that product upgrades can sometimes be confusing. Let's go through the process together to ensure a smooth transition to the new version.","h":"通过帮助客户顺利过渡到新版本，展现公司对用户体验的关注及对升级过程的支持。"},{"c":"问题","n":11,"t":"提供针对已知软件漏洞的修复方案","e":"We've identified a software bug affecting some of our users, and we've developed a patch to address it. Can we assist you in applying this update?","h":"通过提供修复方案，展现公司对产品质量问题的迅速响应，并提升客户的满意度和信 任感。"},{"c":"问题","n":12,"t":"解决客户对产品配置的疑问","e":"We've noticed that some users have questions about product configuration. Let's go over your setup and ensure it's optimized for your needs.","h":"通过帮助客户解决配置疑问，展现公司对客户需求的关注，并提供个性化的解决方案 来提升客户体验。"},{"c":"问题","n":13,"t":"处理客户关于产品兼容性更新的请求","e":"Several of our clients have requested updates for better compatibility with other systems. We've made progress in this area and would like to brief you on the changes.","h":"通过处理兼容性更新请求，展现公司对市场反馈的积极响应和不断改进产品的决心， 以及对客户需求的高度关注。"},{"c":"问题","n":14,"t":"回应客户对产品性能下降的担忧","e":"We've heard from clients experiencing a decrease in product performance. Let's discuss your usage patterns and identify any potential causes or solutions.","h":"回应性能下降的担忧，展现公司对客户满意度的重视，深入分析问题并提供解决方 案。"},{"c":"问题","n":15,"t":"解决客户在使用产品过程中遇到的故障","e":"We're sorry to hear about the malfunction you've experienced. Our technical team is ready to troubleshoot and resolve the issue promptly.","h":""},{"c":"问题","n":16,"t":"提供产品使用效率低下的改进建议","e":"We understand that maximizing efficiency is crucial. If you're finding our product isn't meeting your efficiency goals, let's discuss how we can improve its performance.","h":"通过提供性能改进建议，展现公司对客户业务效率提升的关注，并提供针对性支持。"},{"c":"问题","n":17,"t":"处理客户关于产品功能缺失的反馈","e":"We value the feedback that some clients have expressed about missing features. We'd like to explore how we can enhance the product to meet your expectations.","h":"通过积极处理功能缺失反馈，展现公司持续改进和创新的态度，并承诺满足客户不断 变化的需求。"},{"c":"问题","n":18,"t":"解决客户对产品安装过程中的困难","e":"We know that product installation can sometimes be challenging. If you've encountered any difficulties, our team is here to guide you through the process.","h":"解决安装过程中的困难，展现公司对客户体验的关心和愿意提供全程支持的态度。"},{"c":"问题","n":19,"t":"回应客户关于产品不符合预期的反馈","e":"We appreciate your feedback and want to ensure our product meets your expectations. If it's not living up to your requirements, let's discuss how we can address this.","h":"通过回应不符合预期的反馈，展现公司对客户满意度的重视，并在发现问题时迅速采 取行动。"},{"c":"问题","n":20,"t":"提供产品数据迁移问题的解决方案","e":"We understand data migration can be a complex process. If you're facing any issues, our experts are available to assist and ensure a seamless transition.","h":""},{"c":"问题","n":21,"t":"解决客户关于产品兼容性测试的问题","e":"We've been informed that some clients are facing compatibility issues during testing. Let's discuss your specific situation and see how we can help resolve it.","h":""},{"c":"问题","n":22,"t":"提供针对产品性能波动的优化建议","e":"We've noticed performance fluctuations with our product in certain conditions. Let's work together to identify any patterns and optimize for consistent performance.","h":"通过提供性能优化建议，展现公司对产品性能稳定性的重视，愿意与客户紧密合作以 提高产品表现。"},{"c":"问题","n":23,"t":"处理客户关于产品安全性的担忧","e":"Security is a top concern for us. If you have any worries about the safety of our product, let's discuss them and ensure all precautions are in place.","h":"通过积极回应安全性担忧，展现公司对客户安全的高度责任感，并对产品安全性进行 全面保障。"},{"c":"问题","n":24,"t":"解决客户对产品更新后的变化的适应问题","e":"We understand that getting used to new updates can take time. If you're having trouble adapting to recent changes, we're here to provide guidance and support.","h":""},{"c":"问题","n":25,"t":"提供产品故障排除的步骤和指南","e":"We've developed a comprehensive troubleshooting guide to help resolve common issues. Would you like us to send this over and schedule a walkthrough if needed?","h":""},{"c":"问题","n":26,"t":"回应客户关于产品维护成本的问题","e":"We've heard that some clients are concerned about maintenance costs. Let's review the costs and explore ways to manage them effectively without compromising quality.","h":""},{"c":"问题","n":27,"t":"解决客户关于产品安装环境要求的疑问","e":"We recognize that product installation can be specific to certain environments. Let's discuss the requirements for your environment and ensure proper setup.","h":""},{"c":"问题","n":28,"t":"提供产品性能监控工具的使用指导","e":"Our performance monitoring tools can help you optimize the use of our product. Would you like us to show you how to use them effectively?","h":"提供性能监控工具的使用指导，展现公司对客户使用体验的关心和提升产品性能的支 持。"},{"c":"问题","n":29,"t":"处理客户关于产品保修服务的问题","e":"We want to ensure you're fully aware of the warranty coverage for our products. If you have any questions or need assistance with a claim, please let us know.","h":"处理保修服务问题，展现公司对客户权益的保护和提供清晰信息和支持的承诺。"},{"c":"问题","n":30,"t":"解决客户关于产品升级后功能变化适应问题","e":"We understand that new features in product upgrades can be overwhelming. Let's go over the changes and provide training if necessary to help you adapt.","h":"解决功能变化的适应问题，展现公司对客户在使用新产品时可能遇到的挑战的理解和 提供持续支持的意愿。"},{"c":"问题","n":31,"t":"提供针对客户特定需求的产品定制服务","e":"We've noticed that some of our clients have unique requirements. Let's discuss how we can tailor our product to better suit your specific needs.","h":"提供产品定制服务，展现了公司对客户需求的深入理解和满足个性化需求的能力。"},{"c":"问题","n":32,"t":"解决客户关于产品集成的问题","e":"Integrating our product into your existing systems is key. If you're facing any challenges, we have a team ready to assist with the integration process.","h":"解决产品集成问题，展现了公司对技术兼容性问题的重视和提供专业解决方案的能 力。"},{"c":"问题","n":33,"t":"提供产品性能下降的诊断和解决方案","e":"If you've noticed a decrease in product performance, we can help diagnose the issue and provide a solution. Let's schedule a time to review the details.","h":"提供性能下降的诊断，展现了公司对产品性能问题的快速响应和专业技术支持。"},{"c":"问题","n":34,"t":"处理客户关于产品使用过程中的意外问题","e":"We understand that unexpected issues can arise. If you've encountered any problems while using our product, please share the details so we can quickly address them.","h":"处理使用过程中的意外问题，展现了公司对客户体验的关注和及时解决问题的能力。"},{"c":"问题","n":35,"t":"提供产品更新后的用户培训","e":"New features and functions come with new updates. We can provide additional training to ensure you're fully equipped to utilize the latest version of our product.","h":"提供用户培训，展现了公司对客户使用体验的关心和提升产品价值的努力。"},{"c":"问题","n":36,"t":"解决客户关于产品维护策略的疑问","e":"We recognize that a clear maintenance strategy is essential. Let's discuss your concerns and develop a plan that works best for your business.","h":"解决维护策略的疑问，展现了公司对客户长期利益的关注和提供定制化解决方案的能 力。"},{"c":"问题","n":37,"t":"提供产品故障预防措施的建议","e":"To minimize the risk of product failure, we recommend certain preventive measures. Let's discuss these and how they can be implemented in your operations.","h":""},{"c":"问题","n":38,"t":"处理客户关于产品兼容性升级的请求","e":"Compatibility upgrades are important for seamless operations. We've made progress in this area and would like to brief you on the latest changes and how they benefit you.","h":""},{"c":"问题","n":39,"t":"解决客户关于产品数据安全的问题","e":"Data security is a critical concern for us. If you have any questions regarding the safety of your data with our product, let's discuss and ensure all measures are in place.","h":""},{"c":"问题","n":40,"t":"提供产品性能优化的咨询服务","e":"We offer performance optimization consulting to help you get the most out of our product. Let's discuss your current usage and identify areas for improvement.","h":"提供性能优化咨询服务，展现了公司对客户成功使用的承诺和提供专业建议的能力。"},{"c":"问题","n":41,"t":"解决客户关于产品能耗的问题","e":"We've received inquiries about the energy consumption of our product. Let's review the metrics and discuss ways to optimize energy efficiency.","h":"通过解决产品能耗问题，展现公司对环保和成本效益的关注，以及对客户运营成本的 考虑。"},{"c":"问题","n":42,"t":"提供产品故障快速响应服务","e":"In the event of a product malfunction, we offer a rapid response service to minimize downtime. Let's discuss how we can assist you quickly and efficiently.","h":"提供快速响应服务，展现公司对客户紧急问题的重视和快速解决问题的能力。"},{"c":"问题","n":43,"t":"处理客户关于产品噪音水平的投诉","e":"We understand that noise levels can affect the user experience. If our product is louder than expected, let's explore solutions to reduce the noise.","h":"处理噪音水平投诉，展现公司对客户舒适度的关注和愿意改善产品特性的决心。"},{"c":"问题","n":44,"t":"提供产品配件替换服务","e":"We've identified that some accessories may need replacement over time. Let's discuss the signs of wear and how we can assist with replacements when needed.","h":"提供配件替换服务，展现公司对产品长期性能的关注和对客户需求的持续支持。"},{"c":"问题","n":45,"t":"解决客户关于产品软件更新的问题","e":"We recognize that software updates can sometimes be challenging. If you're having difficulty with the latest update, let's walk through the process together.","h":"解决软件更新问题，展现公司对客户技术支持的承诺和确保产品保持最新状态的努 力。"}];
+
+    // 场景→理由映射：按客户层级/阶段/停留天数推荐，值为 [类别简称, 编号, 匹配说明]
+    const SCENE_RULES = {
+      '订单客户': [
+        ['产品',5,'老客户维护：询问产品使用反馈，自然带出复购','复购'],
+        ['产品',1,'推广最新产品：向已成交客户推新品/升级款','新品'],
+        ['产品',8,'分享成功案例：用同类客户案例推动加单','案例'],
+        ['反馈',1,'征求体验反馈：深化关系并挖掘新需求','反馈'],
+        ['推广',3,'专属促销码：老客户复购激励','促销']
+      ],
+      '样品单客户': [
+        ['反馈',1,'样品跟进：询问使用体验与测试结果','样品'],
+        ['问题',2,'解决兼容性疑虑：协助样品测试落地','技术'],
+        ['产品',7,'提供定制化方案：从样品推进到定制大货','定制'],
+        ['推广',13,'样品试用邀请：推动下一步打样','打样'],
+        ['产品',5,'询问反馈：确认样品是否达标','反馈']
+      ],
+      '行业精准大客户': [
+        ['产品',7,'大客户定制方案：按车型/品牌需求量身对接','定制'],
+        ['市场',1,'行业报告切入：用市场洞察建立专业信任','专业'],
+        ['产品',1,'新品推荐：2000+车型专用框与新款CarPlay盒','新品'],
+        ['产品',8,'同类成功案例：增强大客户合作信心','案例'],
+        ['市场',8,'技术趋势探讨：CarPlay/安卓升级方案','趋势']
+      ],
+      'A 级客户': [
+        ['产品',7,'意向客户定制方案：锁定具体车型与配置','定制'],
+        ['推广',10,'首次合作优惠：降低首单决策门槛','促单'],
+        ['产品',8,'成功案例背书：推动意向转订单','案例'],
+        ['问题',2,'解决兼容性问题：消除下单前技术顾虑','技术'],
+        ['产品',1,'新品推荐：用最新款式激活意向','新品']
+      ],
+      'B 级客户': [
+        ['市场',1,'培育型客户：用行业报告开启专业对话','培育'],
+        ['产品',1,'新品推广：用产品目录唤起兴趣','新品'],
+        ['推广',13,'样品试用邀请：低门槛推动互动','样品'],
+        ['产品',2,'介绍产品新功能：突出即装即用卖点','价值'],
+        ['反馈',3,'了解对新产品的期望：挖掘真实需求','调研']
+      ],
+      'C 级客户': [
+        ['推广',1,'沉睡/新名单激活：限时优惠制造紧迫感','激活'],
+        ['产品',1,'新品推广：用爆款重新触达','新品'],
+        ['推广',10,'首单优惠：降低首次合作门槛','促单'],
+        ['市场',2,'市场趋势切入：提供价值而非硬推','价值'],
+        ['推广',13,'样品试用：低风险体验降低门槛','样品']
+      ]
+    };
+
+    // 按阶段微调：阶段越靠后越偏促单/交付，越靠前越偏价值建立
+    const STAGE_BOOST = {
+      '阶段 1：关键人突破': { '市场': 1, '产品': 1 },
+      '阶段 2：需求与方案对齐': { '产品': 2, '问题': 1 },
+      '阶段 3：立项打样': { '推广': 1, '问题': 2, '反馈': 1 },
+      '阶段 4：签约定金执行': { '推广': 2, '产品': 1 },
+      '阶段 5：验货尾款回收': { '反馈': 2, '产品': 1 }
+    };
+
+    // 从客户画像/信号中提取关键词 → 强化对应理由
+    function detectSignals(c) {
+      const text = ((c.persona_notes || '') + ' ' + (c.next_action || '') + ' ' + (c.pipeline_stage || '')).toLowerCase();
+      const signals = [];
+      if (/moq|价格|报价|quote|price|首单|数量/.test(text)) signals.push({ cat: '推广', num: 10, why: '客户关注价格/首单，用首单优惠切入' });
+      if (/样|sample|测试|test/.test(text)) signals.push({ cat: '推广', num: 13, why: '客户处于样品阶段，邀请试用' });
+      if (/兼容|车型|适配|车|model|fitment|解码/.test(text)) signals.push({ cat: '问题', num: 2, why: '客户关注车型兼容，提供解决方案' });
+      if (/定制|logo|包装|oem|odm|贴牌/.test(text)) signals.push({ cat: '产品', num: 7, why: '客户有定制需求，提供定制方案' });
+      if (/证书|认证|ce|rohs|fcc|合规/.test(text)) signals.push({ cat: '产品', num: 2, why: '客户关注认证合规，突出新功能与资质' });
+      if (/回复|未回|沉睡|久|无反馈/.test(text)) signals.push({ cat: '推广', num: 1, why: '客户许久未互动，用限时优惠激活' });
+      if (/安装|install|线束|卡扣/.test(text)) signals.push({ cat: '问题', num: 18, why: '客户关注安装，提供安装支援' });
+      return signals;
+    }
+
+    // 智能推荐：返回带匹配理由的 Top N
+    function recommendReasons(c, n) {
+      n = n || 5;
+      const rules = SCENE_RULES[c.tier_level] || SCENE_RULES['C 级客户'];
+      const boost = STAGE_BOOST[c.pipeline_stage] || {};
+      const signals = detectSignals(c);
+      const days = calcActualDays(c);
+
+      const scored = [];
+      rules.forEach((r, idx) => {
+        let score = 100 - idx * 8;
+        if (boost[r[0]]) score += boost[r[0]] * 6;
+        // 停留越久越需要激活型理由
+        if (days > 30 && (r[0] === '推广')) score += 5;
+        // 命中画像信号则大幅加权
+        signals.forEach(s => {
+          if (s.cat === r[0] && s.num === r[1]) score += 30;
+        });
+        scored.push({ cat: r[0], num: r[1], why: r[2], tag: r[3], score: score, hit: signals.some(s => s.cat === r[0] && s.num === r[1]) });
+      });
+      // 加入信号里未在规则中的强相关理由
+      signals.forEach(s => {
+        const exists = scored.some(x => x.cat === s.cat && x.num === s.num);
+        if (!exists) scored.push({ cat: s.cat, num: s.num, why: s.why, tag: '信号', score: 90, hit: true });
+      });
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, n).map(s => {
+        const reason = REASON_LIB.find(r => (r.c === ({'产品':'产品','市场':'市场','推广':'推广','反馈':'反馈','问题':'问题'}[s.cat])) && r.n === s.num);
+        return { ...s, reason: reason || null };
+      });
+    }
+
+
+    // 邮件语气/主题素材（贴合 SKN 真实产品，避免把客户产品误当自家产品）
+    function productContext(c) {
+      const line = (c.product_line || '').toLowerCase();
+      if (line.includes('框') || line.includes('frame') || line.includes('专用')) {
+        return {
+          en: 'vehicle-specific dash frames (2,000+ models, original clips, wiring harness and decoder, plug-and-play)',
+          zh: '车载专用框（2000+车型、原车卡扣+线束+解码盒、即装即用）'
+        };
+      }
+      if (line.includes('carplay') || line.includes('智能盒') || line.includes('box')) {
+        return {
+          en: 'CarPlay smart boxes (wired-to-wireless CarPlay / Android Auto, multiple chipset options)',
+          zh: 'CarPlay 智能盒（有线转无线 CarPlay/Android Auto，多芯片方案可选）'
+        };
+      }
+      return {
+        en: 'vehicle-specific dash frames and CarPlay smart boxes',
+        zh: '车载专用框与 CarPlay 智能盒'
+      };
+    }
+
+    // 根据理由标题生成英文邮件正文段落（钩子句）
+    function reasonHook(reason, c, ctx) {
+      const t = reason ? reason.t : '';
+      const name = c.contact_name ? c.contact_name.split(' ')[0] : 'there';
+      const tmap = {
+        '推广最新产品': `We have just launched our latest ${ctx.en}, and I thought it might fit your current range well.`,
+        '介绍产品新功能': `Our latest ${ctx.en} now come with upgraded features designed to make installation and daily use easier.`,
+        '提供定制化产品方案': `We understand every business has different needs, so we can tailor a solution around your specific models and branding.`,
+        '分享产品成功案例': `Several distributors in your region are already growing with our ${ctx.en}, and I'd be glad to share how they did it.`,
+        '询问产品使用反馈': `I'd value your feedback on how our ${ctx.en} are performing for you so far.`,
+        '提供首次购买优惠': `To make a first trial easier, we can offer a special introductory term on your initial order.`,
+        '介绍限时折扣活动': `We currently have a limited-time offer running on selected ${ctx.en}.`,
+        '提供样品试用或免费试用服务': `We can arrange samples so you can check the fit and quality firsthand before committing.`,
+        '提供专属促销代码': `As a valued contact, I'd like to share an exclusive offer for your next order.`,
+        '提供产品兼容性问题的解决方案': `If vehicle fitment or compatibility is a concern, our team can confirm the exact models and decoder solution for you.`,
+        '解决客户对产品安装过程中的困难': `If installation is a concern, our team can guide you through the clips, harness and decoder setup step by step.`,
+        '分享最新的市场研究报告': `We've just put together a short market overview on in-car upgrade demand that may be useful for your planning.`,
+        '讨论行业技术创新': `The shift to wireless CarPlay and Android Auto is moving fast, and I'd be glad to share what we're seeing.`,
+        '收集客户对价格策略的意见': `It would help us to understand the price range and margin you're targeting in your market.`,
+        '了解客户对新产品的期望': `I'd love to hear which models and features matter most to your customers right now.`,
+        '提供产品使用技巧': `I can share a few practical tips on getting the cleanest fit and fastest install with our frames.`
+      };
+      if (tmap[t]) return tmap[t];
+      // 通用兜底：按类别给一句专业切入
+      if (reason && reason.c === '市场') return `I came across a few market developments around in-car infotainment upgrades that could be relevant to your business.`;
+      if (reason && reason.c === '反馈') return `I'd appreciate your input on what would make our ${ctx.en} a better fit for your market.`;
+      if (reason && reason.c === '问题') return `If there's any technical or fitment question on your side, our team is ready to help resolve it quickly.`;
+      if (reason && reason.c === '推广') return `We have a flexible program for new partners, including low-MOQ trial orders and sample support.`;
+      return `I wanted to reach out with an update on our ${ctx.en} and see how we can support your plans.`;
+    }
+
+    // 生成完整邮件
+    function buildFollowUpEmail(c, reason, tagOverride) {
+      const ctx = productContext(c);
+      const name = c.contact_name ? c.contact_name.split(' ')[0] : 'there';
+      const company = c.company_name || 'your company';
+      const hook = reasonHook(reason, c, ctx);
+      const tag = tagOverride || (reason ? reason.tag : '跟进');
+
+      // 主题：按理由标签定制
+      const subjectMap = {
+        '新品': `New ${c.product_line || 'CarAccessories'} options for ${company}`,
+        '定制': `Tailored ${c.product_line || 'frame'} solution for ${company}`,
+        '促单': `A special first-order offer for ${company}`,
+        '促销': `A limited-time offer for ${company}`,
+        '样品': `Sample support for ${company}'s next step`,
+        '技术': `Fitment & compatibility support for ${company}`,
+        '反馈': `Quick feedback request from SKN Electronics`,
+        '激活': `Reaching out with new options for ${company}`,
+        '复购': `New arrivals and restock options for ${company}`,
+        '案例': `How similar distributors grow with SKN ${c.product_line || 'frames'}`,
+        '专业': `A market snapshot for ${company}'s planning`,
+        '趋势': `Wireless CarPlay trends worth a quick look`
+      };
+      const subject = `SKN | ${subjectMap[tag] || `Following up with ${company}`}`;
+
+      const bodyEn = `Hi ${name},
+
+${hook}
+
+At SKN Electronics, we keep MOQ low, hold stock, and support custom logo and packaging, so you can test the market with minimal risk. We also provide CE/RoHS/FCC documentation where required.
+
+Could you let me know which vehicle models or configuration you're focusing on, and roughly what quantity you have in mind? I'll come back with the best options, MOQ and a quote.
+
+Looking forward to your reply.
+
+Best regards,
+Claire
+Shenzhen SKN Electronic Co., Ltd
+www.sknltd.com | WhatsApp: +86 13480959470`;
+
+      const bodyZh = `嗨 ${name}：
+
+${hook.replace(/We have just launched our latest[^.]+\./, '我们刚刚推出了最新的车载专用框与 CarPlay 智能盒，觉得可能适合您现有的产品线。')}
+
+在 SKN Electronics，我们保持低 MOQ、备有现货、支持定制 LOGO 与包装，让您以更低风险测试市场；需要时也可提供 CE/RoHS/FCC 认证文件。
+
+能否告诉我您当前关注的车型或配置，以及大致数量？我会据此给出最合适的方案、MOQ 和报价。
+
+期待您的回复。
+
+此致
+Claire
+深圳 SKN 电子有限公司`;
+
+      const words = bodyEn.trim().split(/\s+/).length;
+      return { subject, bodyEn, bodyZh, words, reason };
+    }
+
+
+    // 当前选中的推荐理由索引
+    let currentReasonIdx = 0;
+
+    // 重写 AI 方案渲染：理由智能匹配 + 邮件生成
+    function renderAIPitchResult(c, reasonIdx) {
+      const recs = recommendReasons(c, 5);
+      if (!recs.length) return;
+      currentReasonIdx = (typeof reasonIdx === 'number') ? reasonIdx : 0;
+      const chosen = recs[currentReasonIdx];
+      const email = buildFollowUpEmail(c, chosen.reason, chosen.tag);
+
+      // 理由选择区 HTML
+      const reasonBtns = recs.map((r, i) => {
+        const reasonText = r.reason ? `${r.cat}#${r.num} ${r.reason.t}` : `${r.cat}#${r.num}`;
+        const active = i === currentReasonIdx;
+        return `<button class="btn btn-sm ${active ? 'btn-primary' : 'btn-outline'}" 
+                  style="margin:2px 4px 2px 0; font-size:11px; padding:3px 8px; ${r.hit ? 'border-color:#f59e0b;' : ''}"
+                  onclick="selectReason(${i})" title="${r.why}">
+                  ${r.hit ? '⭐ ' : ''}${reasonText}${active ? ' ✓' : ''}
+                </button>`;
+      }).join('');
+
+      const days = calcActualDays(c);
+      const html = `
+        <div style="margin-bottom:14px;">
+          <h4 style="font-size:13px; color:#1e3a8a; margin-bottom:6px;">1）判断：当前状态与卡点</h4>
+          <p style="font-size:13px; color:#334155; line-height:1.6;">
+            • <b>客户层级</b>：${c.tier_level}　|　<b>当前阶段</b>：${c.pipeline_stage}<br>
+            • <b>在途天数</b>：${days} 天　|　<b>意向产品</b>：${c.product_line}<br>
+            • <b>业务画像</b>：${c.persona_notes || '暂无补充画像'}
+          </p>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <h4 style="font-size:13px; color:#1e3a8a; margin-bottom:6px;">2）智能匹配的跟进理由（点击切换，⭐=命中客户信号）</h4>
+          <div style="background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:8px;">
+            ${reasonBtns}
+            <div style="font-size:12px; color:#64748b; margin-top:6px;">
+              当前理由依据：<b>${chosen.why}</b>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <h4 style="font-size:13px; color:#1e3a8a; margin-bottom:6px;">3）推荐跟进邮件 · 可直接复制发送</h4>
+          <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:12px; margin-bottom:8px;">
+            <div style="font-size:11px; color:#64748b; margin-bottom:3px;">邮件主题 (Subject)</div>
+            <div style="font-size:13px; font-weight:600; color:#0f172a;" id="mail-subject">${email.subject}</div>
+            <button class="btn btn-sm btn-secondary" style="margin-top:6px; padding:2px 8px; font-size:11px;" onclick="copyText('mail-subject')">📋 复制主题</button>
+          </div>
+          <div class="pitch-box">
+            <div class="pitch-header">
+              <span>邮件正文 (English)</span>
+              <button class="btn btn-sm btn-primary" onclick="copyText('mail-body-en')">📋 复制正文</button>
+            </div>
+            <div class="pitch-content" id="mail-body-en" style="white-space:pre-wrap; font-size:13px; line-height:1.65;">${email.bodyEn}</div>
+          </div>
+          <div style="margin-top:8px; background:#f1f5f9; border-radius:6px; padding:10px; font-size:12px; color:#475569; white-space:pre-wrap; line-height:1.6;">
+            <b>【中文对照 · 供参考】</b>\n${email.bodyZh}
+          </div>
+          <button class="btn btn-outline" style="margin-top:8px; font-size:12px;" onclick="copyWholeEmail()">📋 一键复制完整邮件（主题+正文）</button>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <h4 style="font-size:13px; color:#1e3a8a; margin-bottom:6px;">4）发送建议</h4>
+          <p style="font-size:12px; color:#334155; line-height:1.6;">
+            • <b>渠道</b>：${days > 30 ? '邮件 + WhatsApp 查收提醒（久未互动，双渠道触达）' : '邮件为主，3 天后 WhatsApp 跟进'}<br>
+            • <b>时间</b>：客户所在市场工作日上午 09:00–10:00<br>
+            • <b>下次跟进</b>：发出后 ${c.tier_level === 'C 级客户' ? '5' : '3'} 天未回则二次触达
+          </p>
+        </div>
+      `;
+
+      document.getElementById('ai-result-content').innerHTML = html;
+      // 词数角标
+      const badge = document.getElementById('word-count-badge');
+      if (badge) {
+        badge.innerText = `邮件正文 ${email.words} 词`;
+        badge.style.background = email.words <= 120 ? '#dcfce7' : '#fef3c7';
+        badge.style.color = email.words <= 120 ? '#166534' : '#92400e';
+      }
+      // 缓存当前邮件供整封复制
+      window._currentEmail = email;
+    }
+
+    function selectReason(idx) {
+      const cid = document.getElementById('ai-client-select').value;
+      const c = customers.find(item => item.id === cid) || customers[0];
+      if (c) renderAIPitchResult(c, idx);
+    }
+
+    function copyWholeEmail() {
+      const e = window._currentEmail;
+      if (!e) return;
+      copyTextToClipboard(`Subject: ${e.subject}\n\n${e.bodyEn}`);
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert('已复制到剪贴板！')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); alert('已复制到剪贴板！'); } catch (e) { alert('复制失败，请手动选择文本。'); }
+      document.body.removeChild(ta);
+    }
+
   </script>
 </body>
 </html>
