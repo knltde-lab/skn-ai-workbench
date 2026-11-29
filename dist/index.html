@@ -672,6 +672,8 @@
           </div>
         </div>
 
+        <div id="tier-count-bar" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin: 4px 0 14px;"></div>
+
         <div class="table-container">
           <table>
             <thead>
@@ -1962,11 +1964,41 @@
     }
 
     // --- 渲染：客户全量数据库 (12 核心字段) ---
+    const TIER_ORDER = ['订单客户', '样品单客户', '行业精准大客户', 'A 级客户', 'B 级客户', 'C 级客户'];
+    const TIER_CHIP_COLOR = { '订单客户': '#dc2626', '样品单客户': '#7c3aed', '行业精准大客户': '#0891b2', 'A 级客户': '#16a34a', 'B 级客户': '#d97706', 'C 级客户': '#64748b' };
+    function renderTierCounts() {
+      const bar = document.getElementById('tier-count-bar');
+      if (!bar) return;
+      const counts = {};
+      TIER_ORDER.forEach(t => counts[t] = 0);
+      let other = 0;
+      customers.forEach(c => {
+        if (counts.hasOwnProperty(c.tier_level)) counts[c.tier_level]++;
+        else other++;
+      });
+      const current = document.getElementById('db-filter-tier').value;
+      const chip = (t, n, color) => `
+        <button onclick="quickFilterTier('${t}')" style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${current === t ? color : 'var(--border)'};background:${current === t ? color : '#fff'};color:${current === t ? '#fff' : color};transition:.15s;">
+          ${t}<span style="background:${current === t ? 'rgba(255,255,255,.25)' : color + '1a'};border-radius:10px;padding:1px 7px;font-size:11px;">${n}</span>
+        </button>`;
+      bar.innerHTML =
+        `<span style="font-size:12px;color:var(--text-muted);font-weight:700;">层级统计（点击筛选）：</span>` +
+        TIER_ORDER.map(t => chip(t, counts[t], TIER_CHIP_COLOR[t])).join('') +
+        (other ? chip('其他', other, '#94a3b8') : '') +
+        `<span style="font-size:12px;color:var(--text-muted);margin-left:4px;">共 <b>${customers.length}</b> 家</span>` +
+        (current ? `<button onclick="quickFilterTier('')" style="border:0;background:none;color:var(--text-muted);font-size:12px;cursor:pointer;text-decoration:underline;">清除筛选</button>` : '');
+    }
+    function quickFilterTier(t) {
+      const sel = document.getElementById('db-filter-tier');
+      sel.value = (sel.value === t && t) ? '' : t;
+      renderDatabaseTable();
+    }
     function renderDatabaseTable() {
       const tbody = document.getElementById('db-table-body');
       const searchKey = document.getElementById('db-search').value.toLowerCase().trim();
       const filterTier = document.getElementById('db-filter-tier').value;
       const filterStage = document.getElementById('db-filter-stage').value;
+      renderTierCounts();
 
       const filtered = customers.filter(c => {
         const matchSearch = !searchKey || 
