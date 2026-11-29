@@ -1932,7 +1932,29 @@
         '专业': `A market snapshot for ${company}'s planning`,
         '趋势': `Wireless CarPlay trends worth a quick look`
       };
-      const subject = `SKN | ${subjectMap[tag] || `Following up with ${company}`}`;
+      // 主题基于理由标题生成，确保与正文钩子一致
+      const reasonTitle = reason ? reason.t : '';
+      const productEn = (c.product_line || '').toLowerCase().includes('carplay') ? 'CarPlay Box' : 'Dash Frame';
+      const titleToSubject = {
+        '询问产品使用反馈': `Quick feedback on your ${productEn} from SKN`,
+        '询问产品使用体验': `How are our ${productEn} working for you?`,
+        '询问产品使用体验': `How are our ${productEn} working for you?`,
+        '收集客户对价格策略的意见': `A quick question on your target price range`,
+        '了解客户对新产品的期望': `What would you like to see next from SKN?`,
+        '提供定制化产品方案': `A tailored ${productEn} solution for ${company}`,
+        '分享产品成功案例': `How other distributors grow with SKN ${productEn}`,
+        '推广最新产品': `New ${productEn} from SKN for ${company}`,
+        '介绍产品新功能': `Upgraded ${productEn} now available for ${company}`,
+        '提供首次购买优惠': `A special first-order offer for ${company}`,
+        '介绍限时折扣活动': `A limited-time offer on SKN ${productEn}`,
+        '提供样品试用或免费试用服务': `Sample support for ${company}'s next step`,
+        '提供专属促销代码': `An exclusive offer for ${company}`,
+        '提供产品兼容性问题的解决方案': `Fitment support for ${company}'s vehicle range`,
+        '解决客户对产品安装过程中的困难': `Installation support for ${company}`,
+        '分享最新的市场研究报告': `A market snapshot for ${company}`,
+        '讨论行业技术创新': `Wireless CarPlay trends worth a look`
+      };
+      const subject = `SKN | ${titleToSubject[reasonTitle] || subjectMap[tag] || `Following up with ${company}`}`;
 
       const bodyEn = `Hi ${name},
 
