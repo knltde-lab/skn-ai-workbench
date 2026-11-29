@@ -562,7 +562,7 @@
           <div>
             <span class="eyebrow" style="color:var(--primary);font-size:.7rem;font-weight:800;letter-spacing:.08em;">每日跟进排期 · DAILY FOLLOW-UP</span>
             <h2 id="daily-date-title">今日跟进客户</h2>
-            <p>每位客户每月 4 封邮件，按稳定轮转分组派发；每天最多处理设定数量，勾选后自动记录本月次数。</p>
+            <p>每位客户每月 4 封邮件，按工作日稳定轮转分组派发；周末不安排任务，每天最多处理设定数量，勾选后自动记录本月次数。</p>
           </div>
           <div class="daily-config">
             <label>每日目标 <input id="cfg-daily" type="number" min="1" value="100"></label>
@@ -1361,8 +1361,40 @@
       for (let i = 0; i < String(str).length; i++) { h ^= String(str).charCodeAt(i); h = Math.imul(h, 16777619); }
       return Math.abs(h >>> 0);
     }
-    function cycleDays() { return Math.max(1, Math.floor(30 / FOLLOWUP_CFG.monthly)); }
-    function dayIndex() { return Math.floor(new Date(localToday() + 'T00:00:00Z').getTime() / 86400000); }
+    function isWeekend() {
+      const dow = new Date(localToday() + 'T00:00:00Z').getUTCDay();
+      return dow === 0 || dow === 6;
+    }
+    function weekdayName() {
+      const dow = new Date(localToday() + 'T00:00:00Z').getUTCDay();
+      return ['周日','周一','周二','周三','周四','周五','周六'][dow];
+    }
+    // 只统计工作日：周末不推进轮转，也不派发任务
+    function weekdayIndex() {
+      const today = new Date(localToday() + 'T00:00:00Z');
+      const cur = new Date(Date.UTC(2024, 0, 1));
+      let count = 0;
+      while (cur < today) {
+        const dow = cur.getUTCDay();
+        if (dow !== 0 && dow !== 6) count++;
+        cur.setUTCDate(cur.getUTCDate() + 1);
+      }
+      return count;
+    }
+    function workdaysPerMonth() { return 21; }
+    const PENDING_KEY = 'skn_followup_pending';
+    function loadPending() {
+      try { const v = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+      catch (e) { return []; }
+    }
+    function savePending(ids) {
+      try { localStorage.setItem(PENDING_KEY, JSON.stringify(ids)); } catch (e) {}
+    }
+    function cycleDays() {
+      const byCap = Math.ceil(customers.length / Math.max(1, FOLLOWUP_CFG.daily));
+      const byCadence = Math.max(1, Math.round(workdaysPerMonth() / FOLLOWUP_CFG.monthly));
+      return Math.max(1, byCap, byCadence);
+    }
     function monthKey() { return localToday().slice(0, 7); }
     function monthTouches(c) {
       const log = Array.isArray(c.followup_log) ? c.followup_log : [];
@@ -1376,10 +1408,18 @@
     // 计算今日应跟进客户：稳定分组 + 优先级排序 + 每日上限
     function getDailyPlan() {
       const cycle = cycleDays();
-      const todayWave = ((dayIndex() % cycle) + cycle) % cycle;
+      if (isWeekend()) {
+        return { queue: [], deferred: 0, doneCount: 0, cycle, totalDue: 0, totalCustomers: customers.length, weekend: true };
+      }
+      const todayWave = ((weekdayIndex() % cycle) + cycle) % cycle;
       const eligible = customers.slice();
-      const due = eligible.filter(c => (stableHash(c.id) % cycle) === todayWave);
+      // 昨日顺延客户优先补发，避免任何客户被永久跳过
+      const pendingIds = loadPending();
+      const due = eligible.filter(c => pendingIds.indexOf(c.id) !== -1 || (stableHash(c.id) % cycle) === todayWave);
       due.sort((a, b) => {
+        const aP = pendingIds.indexOf(a.id) !== -1 ? 1 : 0;
+        const bP = pendingIds.indexOf(b.id) !== -1 ? 1 : 0;
+        if (aP !== bP) return bP - aP;
         const aOver = a.reminder_date ? dateDiff(a.reminder_date, localToday()) : 0;
         const bOver = b.reminder_date ? dateDiff(b.reminder_date, localToday()) : 0;
         if (aOver !== bOver) return bOver - aOver;
@@ -1394,14 +1434,16 @@
         overdue: c.reminder_date ? dateDiff(c.reminder_date, today) : 0
       }));
       const queue = list.slice(0, FOLLOWUP_CFG.daily);
-      const deferred = Math.max(0, list.length - FOLLOWUP_CFG.daily);
+      const deferredList = list.slice(FOLLOWUP_CFG.daily);
+      const deferred = deferredList.length;
+      savePending(deferredList.map(x => x.c.id));
       const doneCount = queue.filter(x => x.done).length;
-      return { queue, deferred, doneCount, cycle, totalDue: list.length, totalCustomers: customers.length };
+      return { queue, deferred, doneCount, cycle, totalDue: list.length, totalCustomers: customers.length, weekend: false };
     }
 
     function renderDailyPlan() {
       const dateTitle = document.getElementById('daily-date-title');
-      if (dateTitle) dateTitle.textContent = `今日跟进客户 · ${localToday()}`;
+      if (dateTitle) dateTitle.textContent = `${isWeekend() ? '周末休息' : '今日跟进客户'} · ${localToday()} ${weekdayName()}`;
       const cfgDaily = document.getElementById('cfg-daily');
       const cfgMonthly = document.getElementById('cfg-monthly');
       if (cfgDaily) cfgDaily.value = FOLLOWUP_CFG.daily;
@@ -1410,12 +1452,12 @@
       const plan = getDailyPlan();
       const stats = document.getElementById('daily-stats');
       if (stats) {
-        const avg = plan.totalCustomers ? (plan.totalCustomers * FOLLOWUP_CFG.monthly / 30).toFixed(0) : 0;
+        const avg = plan.totalCustomers ? (plan.totalCustomers * FOLLOWUP_CFG.monthly / workdaysPerMonth()).toFixed(0) : 0;
         stats.innerHTML = `
           <div class="daily-stat"><span>今日应跟进</span><b>${plan.queue.length}</b></div>
           <div class="daily-stat"><span>每日上限</span><b>${FOLLOWUP_CFG.daily}</b></div>
           <div class="daily-stat"><span>每月次数</span><b>${FOLLOWUP_CFG.monthly}</b></div>
-          <div class="daily-stat"><span>轮转周期</span><b>${plan.cycle} 天</b></div>
+          <div class="daily-stat"><span>轮转周期</span><b>${plan.cycle} 个工作日</b></div>
           <div class="daily-stat"><span>客户总数</span><b>${plan.totalCustomers}</b></div>
           <div class="daily-stat"><span>理论日均</span><b>${avg}</b></div>
         `;
@@ -1428,6 +1470,10 @@
 
       const container = document.getElementById('daily-list-container');
       if (!container) return;
+      if (plan.weekend) {
+        container.innerHTML = '<div style="padding:22px;text-align:center;color:var(--text-muted);font-size:.85rem;">🌿 周六 / 周日不安排跟进任务，轮转暂停；下一个工作日自动继续派发。</div>';
+        return;
+      }
       let html = plan.queue.map(({ c, done, touches, overdue }) => {
         const touchTag = touches >= FOLLOWUP_CFG.monthly
           ? `<span class="daily-tag gray">本月 ${touches} 次 · 已达标</span>`
