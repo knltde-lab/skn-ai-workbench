@@ -404,76 +404,131 @@
       color: #1e293b;
       line-height: 1.6;
     }
+
+    /* ========== 左侧导航工作台外观 ========== */
+    :root {
+      color-scheme: light;
+      --primary: #0b7566;
+      --primary-light: #0f8c79;
+      --primary-dark: #084f47;
+      --accent: #ef7d3c;
+      --bg: #f4f7f5;
+      --card-bg: #ffffff;
+      --text: #172126;
+      --text-muted: #6d7a80;
+      --border: #e4e9e7;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(21,44,40,.08);
+    }
+    html { font-size: 16px; }
+    body { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); }
+    .app-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { position: sticky; top: 0; height: 100vh; z-index: 20; display: flex; flex-direction: column; gap: 24px; padding: 24px 18px 18px; color: #fff; background: linear-gradient(180deg,#091d27 0%,#0d2831 65%,#0b222b 100%); }
+    .sidebar .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+    .brand-mark { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 13px; background: var(--primary-light); font-size: .88rem; font-weight: 800; letter-spacing: .08em; box-shadow: 0 8px 20px rgba(15,140,121,.3); }
+    .sidebar .brand strong, .sidebar .brand span, .sidebar-footer strong, .sidebar-footer span { display: block; }
+    .sidebar .brand strong { font-size: 1rem; }
+    .sidebar .brand span { margin-top: 3px; color: #86a4aa; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
+    .nav-list { display: grid; gap: 6px; }
+    .nav-item { width: 100%; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; min-height: 46px; padding: 0 13px; border: 0; border-radius: 11px; color: #9eb3b7; background: transparent; text-align: left; font-size: .9rem; transition: .18s ease; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,.06); }
+    .nav-item.active { color: #fff; background: linear-gradient(90deg,rgba(15,140,121,.34),rgba(15,140,121,.12)); box-shadow: inset 3px 0 var(--primary-light); }
+    .nav-icon { font-size: 1.05rem; text-align: center; }
+    .nav-badge { min-width: 22px; padding: 3px 6px; border-radius: 20px; background: var(--accent); color: #fff; font-size: .68rem; text-align: center; }
+    .nav-pro { padding: 2px 6px; border-radius: 8px; background: rgba(255,255,255,.14); color: #9ddacc; font-size: .62rem; font-weight: 800; }
+    .sidebar-card { margin-top: auto; padding: 17px; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; background: rgba(255,255,255,.045); }
+    .sidebar-card .eyebrow { color: #7fa6a1; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+    .sidebar-card strong { display: block; margin-top: 7px; font-size: .92rem; }
+    .sidebar-card p { margin: 8px 0 12px; color: #8fa8ad; font-size: .78rem; line-height: 1.55; }
+    .sidebar .text-button { padding: 0; border: 0; background: none; color: #60c7b5; font-size: .78rem; font-weight: 700; }
+    .sidebar-footer { display: grid; grid-template-columns: 36px 1fr 26px; align-items: center; gap: 10px; padding: 12px 4px 0; border-top: 1px solid rgba(255,255,255,.08); }
+    .sidebar-footer strong { font-size: .77rem; }
+    .sidebar-footer span { margin-top: 3px; color: #78979d; font-size: .68rem; }
+    .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #284651; color: #9ddacc; font-size: .72rem; font-weight: 800; }
+    .icon-button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: inherit; font-size: 1.05rem; }
+    .icon-button:hover { background: rgba(128,145,140,.12); }
+    .main-content { min-width: 0; padding: 0; max-width: none; margin: 0; }
+    header.topbar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 84px; padding: 14px 30px; background: rgba(244,247,245,.94); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(220,227,223,.7); box-shadow: none; }
+    .topbar-title { display: flex; align-items: center; gap: 12px; }
+    .topbar-title p { margin: 0; color: var(--text-muted); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+    .topbar-title h1 { margin: 2px 0 0; font-size: 1.42rem; line-height: 1.2; color: var(--text); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .status-chip { padding: 5px 9px; border-radius: 20px; font-size: .7rem; font-weight: 700; white-space: nowrap; }
+    .status-chip.positive { background: var(--teal-soft, #e2f3ef); color: var(--primary); }
+    .mobile-menu { display: none; border: 0; background: transparent; font-size: 1.4rem; color: var(--text); }
+    .topbar .btn-primary { background: var(--primary-light); color: #fff; }
+    .topbar .btn-primary:hover { background: var(--primary); }
+    .topbar .btn-secondary { background: #fff; color: #344248; border-color: var(--border); }
+    .topbar .btn-secondary:hover { background: #f9fbfa; border-color: #b8c6c2; }
+    .workspace { padding: 24px 30px 40px; }
+    .workspace > .view-section { animation: fade .18s ease; }
+    @keyframes fade { from { opacity: .25; transform: translateY(3px); } }
+    .card { border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .metric-box, .k-card { border-radius: 14px; box-shadow: var(--shadow); }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-primary:hover { background: var(--primary); }
+    .btn-outline { background: #fff; border-color: var(--border); color: #334155; }
+    .btn-outline:hover { background: #f8faf9; }
+    table { border-radius: 12px; }
+    @media (max-width: 1080px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; left: 0; top: 0; width: 248px; transform: translateX(-105%); transition: transform .22s ease; }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu { display: inline-flex; }
+      .workspace { padding: 18px; }
+      header.topbar { padding: 12px 18px; }
+      .topbar-actions .status-chip { display: none; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
-  <header>
-    <div class="brand">
-      <div class="brand-logo">🚗</div>
-      <div class="brand-text">
-        <h1>Shenzhen SKN Electronic Co., Ltd</h1>
-        <p>车载配件 B2B AI 客户工作台 · 车载专用框 / CarPlay 智能盒 营销管理系统</p>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SKN</div>
+        <div><strong>Customer OS</strong><span>B2B Sales Workspace</span></div>
       </div>
-    </div>
-    <div class="header-actions">
-      <span style="font-size: 11px; background: rgba(16,185,129,0.2); color: #34d399; padding: 4px 8px; border-radius: 12px; border: 1px solid rgba(16,185,129,0.3);">
-        ● Cloudflare Workers Static Assets
-      </span>
-      <button class="btn btn-primary" onclick="openAddModal()">
-        <span>+ 新建客户</span>
-      </button>
-      <button class="btn btn-outline" onclick="resetToSampleData()">
-        <span>📥 重置演示数据</span>
-      </button>
-      <button class="btn btn-outline" onclick="exportToCSV()">
-        <span>📤 导出 CSV</span>
-      </button>
-      <button class="btn btn-outline" onclick="backupNow(true)" title="立即备份到云端">
-        <span>☁️ 立即备份</span>
-      </button>
-      <button class="btn btn-outline" onclick="restoreFromCloud()" title="从云端恢复数据">
-        <span>↩️ 恢复</span>
-      </button>
-      <button class="btn btn-outline" onclick="location.href='/api/logout'" title="退出登录">
-        <span>🔒 退出</span>
-      </button>
-    </div>
-  </header>
-  <div id="backup-status" style="max-width:1400px;margin:10px auto 0;padding:0 24px;font-size:12px;color:#8fbfb6;text-align:right;">
-    ☁️ 云端备份：<span id="backup-time">检查中…</span>
-  </div>
 
-  <!-- Navigation Tabs -->
-  <nav class="tabs">
-    <div class="tab-item active" onclick="switchTab('todo')">
-      <span>📌 SOP 待办与提醒</span>
-      <span class="badge-count badge-danger" id="todo-badge">0</span>
-    </div>
-    <div class="tab-item" onclick="switchTab('kanban')">
-      <span>📊 5 阶段看板</span>
-      <span class="badge-count" id="kanban-badge">0</span>
-    </div>
-    <div class="tab-item" onclick="switchTab('database')">
-      <span>👥 客户数据库 (12核心字段)</span>
-      <span class="badge-count" id="db-badge">0</span>
-    </div>
-    <div class="tab-item" onclick="switchTab('analytics')">
-      <span>📈 复盘与产品线统计</span>
-    </div>
-    <div class="tab-item" onclick="switchTab('ai-pitch')">
-      <span>🤖 AI 智能跟进生成器</span>
-      <span style="font-size: 10px; background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 8px; font-weight: 700;">PRO</span>
-    </div>
-    <div class="tab-item" onclick="switchTab('rules')">
-      <span>📖 规则与查重口径说明</span>
-    </div>
-  </nav>
+      <nav class="nav-list" aria-label="主导航">
+        <button class="nav-item active" data-view="todo" onclick="switchTab('todo')"><span class="nav-icon">📌</span><span>SOP 待办与提醒</span><span class="nav-badge" id="todo-badge">0</span></button>
+        <button class="nav-item" data-view="kanban" onclick="switchTab('kanban')"><span class="nav-icon">📊</span><span>5 阶段看板</span><span class="nav-badge" id="kanban-badge">0</span></button>
+        <button class="nav-item" data-view="database" onclick="switchTab('database')"><span class="nav-icon">👥</span><span>客户数据库</span><span class="nav-badge" id="db-badge">0</span></button>
+        <button class="nav-item" data-view="analytics" onclick="switchTab('analytics')"><span class="nav-icon">📈</span><span>复盘与产品线统计</span></button>
+        <button class="nav-item" data-view="ai-pitch" onclick="switchTab('ai-pitch')"><span class="nav-icon">🤖</span><span>AI 智能跟进生成器</span><span class="nav-pro">PRO</span></button>
+        <button class="nav-item" data-view="rules" onclick="switchTab('rules')"><span class="nav-icon">📖</span><span>规则与查重口径</span></button>
+      </nav>
 
-  <!-- Main Container -->
-  <main>
+      <div class="sidebar-card" id="backup-status">
+        <span class="eyebrow light">云端备份</span>
+        <strong id="backup-time">检查中…</strong>
+        <p>客户数据自动同步到 Cloudflare KV，本地修改后请手动备份一次。</p>
+        <button class="text-button" onclick="backupNow(true)">立即备份 →</button>
+      </div>
 
+      <div class="sidebar-footer">
+        <div class="avatar">CL</div>
+        <div><strong>Claire</strong><span>SKN Electronics · 外贸销售</span></div>
+        <button class="icon-button" onclick="location.href='/api/logout'" title="退出登录">⇥</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="展开菜单">☰</button>
+          <div><p id="page-kicker">2026 销售执行中心</p><h1 id="page-title">SOP 待办与提醒</h1></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-chip positive">● Cloudflare Workers</span>
+          <button class="btn btn-secondary" onclick="resetToSampleData()" title="重置演示数据">📥 演示数据</button>
+          <button class="btn btn-secondary" onclick="exportToCSV()" title="导出 CSV">📤 导出</button>
+          <button class="btn btn-secondary" onclick="restoreFromCloud()" title="从云端恢复">↩️ 恢复</button>
+          <button class="btn btn-primary" onclick="openAddModal()">＋ 新建客户</button>
+        </div>
+      </header>
+
+      <div class="workspace">
     <!-- TAB 1: SOP 待办与提醒 -->
     <section id="tab-todo" class="view-section active">
       <!-- 三级升级处理状态栏 -->
@@ -798,7 +853,9 @@
       </div>
     </section>
 
-  </main>
+      </div>
+    </main>
+  </div>
 
   <!-- Modal: 新增 / 编辑客户 -->
   <div class="modal-overlay" id="client-modal">
@@ -1220,17 +1277,24 @@
     }
 
     // --- 视图切换 ---
+    const PAGE_TITLES = {
+      todo: 'SOP 待办与提醒', kanban: '5 阶段销售看板', database: '客户数据库',
+      analytics: '复盘与产品线统计', 'ai-pitch': 'AI 智能跟进生成器', rules: '规则与查重口径'
+    };
     function switchTab(tabId) {
-      document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-item, .nav-item').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
 
       const targetTab = document.getElementById('tab-' + tabId);
       if (targetTab) targetTab.classList.add('active');
 
-      // 激活 tab item
-      const tabs = Array.from(document.querySelectorAll('.tab-item'));
-      const activeEl = tabs.find(el => el.getAttribute('onclick').includes(tabId));
-      if (activeEl) activeEl.classList.add('active');
+      const navEl = Array.from(document.querySelectorAll('.nav-item')).find(el => el.dataset.view === tabId);
+      if (navEl) navEl.classList.add('active');
+      const titleEl = document.getElementById('page-title');
+      if (titleEl) titleEl.textContent = PAGE_TITLES[tabId] || '工作台';
+      const sidebarEl = document.getElementById('sidebar');
+      if (sidebarEl) sidebarEl.classList.remove('open');
+      try { window.scrollTo(0, 0); } catch (e) {}
     }
 
     // --- 渲染：待办与三级升级预警 ---
@@ -1641,165 +1705,211 @@
 
     // ============ 未回复客户 · 30 天跟进邮件方案 ============
     // 适用：行业精准大客户 / A级 / B级 / C级（订单客户与样品单客户不走此方案）
-    function planSignal(c) {
-      const t = ((c.persona_notes || '') + ' ' + (c.next_action || '') + ' ' + (c.pipeline_stage || '')).toLowerCase();
-      if (/logo|品牌|贴牌|oem|odm|定制|私牌|自有品牌/.test(t))
-        return { en: 'I noted your focus on private-label and custom packaging options.', zh: '我注意到您重点关注自有品牌与定制包装。' };
-      if (/价格|报价|price|quote|moq|数量|首单|成本/.test(t))
-        return { en: 'I noted your focus on price and first-order quantity.', zh: '我注意到您关注价格与首单数量。' };
-      if (/样|sample|测试|test/.test(t))
-        return { en: 'I noted you would like to check samples before committing.', zh: '我注意到您希望先寄样测试再决定。' };
-      if (/车型|兼容|fitment|解码|线束|安装/.test(t))
-        return { en: 'I noted the fitment and installation requirements you mentioned.', zh: '我注意到您提到的车型适配与安装要求。' };
-      if (/市场|market|澳洲|australia|欧洲|europe/.test(t))
-        return { en: `I noted your focus on the ${c.country || 'overseas'} market.`, zh: `我注意到您主要面向${c.country || '海外'}市场。` };
-      return { en: 'I am reaching out with a few options that may fit your current range.', zh: '我联系您是想提供几个可能适合您现有产品线的方案。' };
+    const COUNTRY_EN = {
+      '爱尔兰': 'Ireland', '澳大利亚': 'Australia', '新西兰': 'New Zealand', '日本': 'Japan',
+      '韩国': 'South Korea', '德国': 'Germany', '法国': 'France', '英国': 'UK', '美国': 'USA',
+      '加拿大': 'Canada', '意大利': 'Italy', '西班牙': 'Spain', '荷兰': 'Netherlands',
+      '瑞典': 'Sweden', '挪威': 'Norway', '丹麦': 'Denmark', '波兰': 'Poland',
+      '巴西': 'Brazil', '墨西哥': 'Mexico', '阿联酋': 'UAE', '沙特': 'Saudi Arabia',
+      '南非': 'South Africa', '新加坡': 'Singapore', '马来西亚': 'Malaysia',
+      '泰国': 'Thailand', '印尼': 'Indonesia', '印度': 'India', '土耳其': 'Turkey'
+    };
+    function countryEn(country) {
+      if (!country) return 'your market';
+      return COUNTRY_EN[country] || (/[\u4e00-\u9fa5]/.test(country) ? 'your market' : country);
+    }
+
+    // ============ 冷启动开发信研究：从客户网站/画像提取差异化切入点 ============
+    function coldResearch(c) {
+      const notes = ((c.persona_notes || '') + ' ' + (c.next_action || '')).trim();
+      const nl = notes.toLowerCase();
+      const domain = (c.website_domain || '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0].trim();
+      const brand = domain ? domain.split('.')[0].replace(/[-_]/g, ' ').replace(/\b\w/g, m => m.toUpperCase()) : '';
+      const company = c.company_name || brand || 'your company';
+      const country = c.country || 'your market';
+      const countryEnText = countryEn(c.country);
+
+      let category = '';
+      const cm = notes.match(/Home\s*>\s*([^|]{2,60})/i) || notes.match(/(car accessories|tools\s*&\s*keys|auto parts|car audio|accessories)/i);
+      if (cm) category = cm[1].replace(/\s+/g, ' ').trim();
+
+      let angleEn, angleZh, tag;
+      if (/logo|私牌|自有品牌|贴牌|oem|odm|private label|brand/.test(nl)) {
+        tag = '自有品牌 / LOGO';
+        angleEn = 'We support custom logo and retail packaging with low MOQ, so private-label brands can test a new line without heavy inventory.';
+        angleZh = '我们支持低 MOQ 的定制 LOGO 和零售包装，适合自有品牌客户小批量试水。';
+      } else if (/第二供应|second source|替代|补充线|其他供应/.test(nl)) {
+        tag = '第二供应商';
+        angleEn = 'We are often added as a second source: stable lead times, documented fitment data and the same finish standard batch after batch.';
+        angleZh = '我们常作为客户的第二供应商：交期稳定、适配数据完整、每批次工艺一致。';
+      } else if (/钛|titanium|板材|工艺|一致性/.test(nl)) {
+        tag = '材质与工艺一致性';
+        angleEn = 'Our frames are produced with controlled tooling and material consistency, so fit and finish stay uniform across batches.';
+        angleZh = '我们的面框采用受控模具与材料管理，保证每批次的贴合度和表面工艺一致。';
+      } else if (/价格|报价|price|cost|moq|数量/.test(nl)) {
+        tag = '低 MOQ / 价格';
+        angleEn = 'We quote FOB directly and keep MOQ low, which makes it easier to trial a new category without tying up cash in stock.';
+        angleZh = '我们直接给 FOB 报价并保持低 MOQ，方便客户试新品类而不压库存资金。';
+      } else if (/样|sample|测试|test/.test(nl)) {
+        tag = '样品验证';
+        angleEn = 'We can arrange three samples so your team can check fit, finish and packaging before any commitment.';
+        angleZh = '我们可以先寄 3 个样品，让您团队在不承诺订单前验证贴合度、工艺和包装。';
+      } else if (/车型|兼容|fitment|解码|线束|安装/.test(nl)) {
+        tag = '车型适配 / 安装';
+        angleEn = 'We cover 2,000+ vehicle models with original clips, wiring harness and plug-and-play decoders, and can supply a model-by-model fitment list.';
+        angleZh = '我们覆盖 2000+ 车型，配原车卡扣、线束和即插即用解码盒，并可提供逐车型适配表。';
+      } else if (/代理|distributor|渠道|连锁|批发|wholesale/.test(nl)) {
+        tag = '分销 / 渠道';
+        angleEn = 'We work with distributors and retail chains, and can provide a model-by-model catalogue sheet for your sales team.';
+        angleZh = '我们与分销商和连锁渠道合作，可提供逐型号目录页，方便您销售团队直接使用。';
+      } else {
+        tag = '通用开发';
+        angleEn = 'Our vehicle-specific dash frames and CarPlay smart boxes are supplied to distributors worldwide with low MOQ and custom packaging.';
+        angleZh = '我们的车载专用框和 CarPlay 智能盒面向全球分销商供应，支持低 MOQ 和定制包装。';
+      }
+
+      const categoryEn = category && /[\u4e00-\u9fa5]/.test(category) ? 'car accessories' : (category || 'car accessories');
+      const openerEn = `I came across ${company}${domain ? ` (${domain})` : ''}${category ? ` and noticed your ${categoryEn} range` : ''} while researching ${countryEnText} car-accessory suppliers.`;
+      const openerZh = `我在调研${country}汽车配件供应商时看到了 ${company}${domain ? `（${domain}）` : ''}${category ? `，注意到您有 ${category} 产品线` : ''}。`;
+
+      return { brand, company, country, countryEn: countryEnText, category, categoryEn, tag, angleEn, angleZh, openerEn, openerZh, domain };
     }
 
     function buildMonthPlan(c) {
       const ctx = productContext(c);
+      const r = coldResearch(c);
       const name = c.contact_name ? c.contact_name.split(' ')[0] : 'there';
-      const company = c.company_name || 'your company';
-      const market = c.country || 'your market';
-      const sig = planSignal(c);
       const sigOff = 'Best regards,\nClaire\nShenzhen SKN Electronic Co., Ltd\nwww.sknltd.com | WhatsApp: +86 13480959470';
       const valueEn = 'At SKN Electronics we keep MOQ low, hold stock, support custom logo and packaging, and can provide CE/RoHS/FCC documents on request.';
       const valueZh = '在 SKN Electronics，我们保持低 MOQ、备有现货、支持定制 LOGO 与包装，需要时也可提供 CE/RoHS/FCC 认证文件。';
+      const lineEn = c.product_line || 'car accessories';
 
       const steps = [
         {
           day: 'Day 1', channel: '邮件', reason: '产品服务类 #01 推广最新产品',
-          tip: '复述客户场景 → 给 1–2 个 SKN 价值点 → 问品类和市场 → 给一个小动作。不要直接群发全目录。',
-          subject: `New ${c.product_line || 'car accessories'} options for ${company}`,
+          tip: '冷启动开发信：先说清“我是谁、为什么找到你”，只给一个低门槛动作，不假设客户来过询盘。',
+          subject: `A fitment-ready ${lineEn} line for ${r.company}`,
           en: `Hi ${name},
 
-${sig.en}
+${r.openerEn}
 
-We have just launched our latest ${ctx.en}. For dash frames, coverage includes 2,000+ models with original clips, wiring harness and a plug-and-play decoder; CarPlay boxes support custom logo and packaging.
+We are Shenzhen SKN Electronic Co., Ltd, a manufacturer of vehicle-specific dash frames and CarPlay smart boxes. ${r.angleEn}
 
-To send the right pages, could you confirm which line fits your range - dash frames or CarPlay smart boxes - and which market you are planning for?
+For dash frames we cover 2,000+ models with original clips, wiring harness and a plug-and-play decoder; CarPlay boxes support custom logo and packaging.
 
-Reply with those two points and I will send 3 matching models with MOQ and FOB.
-
-${valueEn}
+Would it be useful if I sent 3 matching models with MOQ and FOB prices for your range? Just reply "send options" and I will keep it to one short email.
 
 ${sigOff}`,
           zh: `嗨 ${name}：
 
-${sig.zh}
+${r.openerZh}
 
-我们刚推出最新的${ctx.zh}。专用框覆盖 2000+ 车型，配原车卡扣、线束和解码盒，即插即用；CarPlay 智能盒支持定制 LOGO 和包装。
+我们是深圳 SKN 电子有限公司，专业生产车载专用框和 CarPlay 智能盒。${r.angleZh}
 
-为了发给您真正需要的页面，能否确认您做的是车载专用框还是 CarPlay 智能盒，以及目标市场？
+专用框覆盖 2000+ 车型，配原车卡扣、线束和即插即用解码盒；CarPlay 智能盒支持定制 LOGO 和包装。
 
-回复这两点，我会发 3 个匹配型号的 MOQ 和 FOB。
-
-${valueZh}
+需要我发 3 个匹配型号和 MOQ、FOB 价格给您吗？回复"send options"即可，我只发一封简短邮件。
 
 此致
 Claire`
         },
         {
           day: 'Day 3', channel: 'WhatsApp', reason: '推广活动类 #13 样品试用邀请（轻量触达）',
-          tip: '一条图片消息 + 二选一，不追问、不谈大折扣。客户不回就按 Day 7 走。',
-          subject: `3 quick options for ${company}`,
-          en: `Hi ${name}, one quick visual from our latest range: 3 dash-frame options for ${market}, MOQ from 20 pcs, samples ready this week. Would you prefer Option A (model-specific kit) or Option B (universal kit)? Reply A or B and I will send the spec sheet.`,
-          zh: `嗨 ${name}，发一张最新产品的图：3 款专用框方案，面向${market}，MOQ 20 片起，本周可寄样。您更倾向 A（专用车型套件）还是 B（通用套件）？回复 A 或 B，我发规格表给您。`
+          tip: '冷启动短消息：不追问回复，只留一个具体选项，让客户有理由回一个词。',
+          subject: `3 options for ${r.company}`,
+          en: `Hi ${name}, I am Claire from SKN Electronics, we make vehicle-specific dash frames and CarPlay smart boxes. Not sure if this is on your radar in ${r.countryEn}, but we can send 3 model-specific options with MOQ from 20 pcs. If useful, reply "A" for dash frames or "B" for CarPlay boxes and I will send one page each.`,
+          zh: `嗨 ${name}，我是 SKN 电子的 Claire，我们做车载专用框和 CarPlay 智能盒。不确定${r.country}市场是否用得上，我们可以发 3 款专用车型方案，MOQ 20 片起。如果有兴趣，回复"A"代表专用框、"B"代表 CarPlay 盒，我各发一页资料。`
         },
         {
           day: 'Day 7', channel: '邮件（预约 10 分钟电话）', reason: '产品服务类 #07 提供定制化产品方案',
-          tip: '电话三步：确认方便 → 封闭式问题锁定品类和数量 → 约寄样或发规格。不方便通话就直接回复两个答案。',
-          subject: `A 10-minute call to confirm the right ${ctx.en.includes('CarPlay') ? 'CarPlay box' : 'dash frame'} for ${company}`,
+          tip: '冷启动电话预约：不预设对方已进入采购流程，只问是否方便，并给“不通话也能继续”的出口。',
+          subject: `A quick 10-minute intro - ${r.company} x SKN`,
           en: `Hi ${name},
 
-${sig.en}
+${r.openerEn}
 
-Could we do a 10-minute call next week to confirm two things: which line you are reviewing - dash frames or CarPlay smart boxes - and the quantity you have in mind for a first trial?
+I am reaching out because ${r.angleEn}
 
-If a call is not convenient, just reply with the line and quantity and I will send 3 options with MOQ, lead time and a sample plan.
+Would you be open to a 10-minute intro call next week? I would only cover two things: which of our two lines is more relevant to your range, and what MOQ and lead time would look like.
 
-${valueEn}
+If calls are not your thing, just reply "info" and I will send the same details in one page.
 
 ${sigOff}`,
           zh: `嗨 ${name}：
 
-${sig.zh}
+${r.openerZh}
 
-下周能否安排 10 分钟通话，确认两件事：您现在看的是车载专用框还是 CarPlay 智能盒，以及首单预计数量？
+我联系您是因为${r.angleZh}
 
-不方便通话也没关系，直接回复品类和数量，我就发 3 个方案的 MOQ、交期和寄样计划。
+下周能否安排 10 分钟简单介绍？只讲两点：我们的两条产品线哪条更适合您，以及对应的 MOQ 和交期。
 
-${valueZh}
+不方便通话也没关系，回复"info"，我把同样内容整理成一页发您。
 
 此致
 Claire`
         },
         {
           day: 'Day 10', channel: 'LinkedIn', reason: '市场趋势类 #12 分析消费者需求的新趋势',
-          tip: '用市场信号建立专业信任，价值先行，不逼单。适合触达品类经理/决策人。',
-          subject: `A market snapshot for ${company}'s 2026 range`,
+          tip: '冷启动价值触达：用行业信息建立专业度，不要求对方回复。',
+          subject: `2026 ${r.country} retrofit trend - a short note for ${r.company}`,
           en: `Hi ${name},
 
-More distributors in ${market} are adding wireless CarPlay retrofit to their 2026 range. I thought this might be relevant to your category planning.
+More distributors in ${r.countryEn} are adding wireless CarPlay retrofit and model-specific dash frames to their 2026 range. I thought this might be relevant to your ${r.categoryEn} assortment.
 
-Sharing our CarPlay spec sheet and CE/RoHS/FCC documents for your review. If useful, I can send 2 pages for your mid-high range.
+Sharing our CarPlay spec sheet and CE/RoHS/FCC documents for your reference. If useful, I can send two pages for your mid-high range.
 
-Would a quick look at those two pages help?
+No action needed - just keeping you in the loop.
 
 ${sigOff}`,
           zh: `嗨 ${name}：
 
-越来越多${market}经销商在 2026 产品线里加入无线 CarPlay 改装方案，我想这对您的品类规划可能有参考价值。
+越来越多${r.country}经销商在 2026 产品线中加入无线 CarPlay 改装和专用车型面框，我想这对您的${r.category || '汽车配件'}品类可能有参考价值。
 
-先发我们的 CarPlay 规格表和 CE/RoHS/FCC 文件供您审阅。如果有用，我可以再发 2 页面向中高端市场的方案。
+先发我们的 CarPlay 规格表和 CE/RoHS/FCC 文件供参考。如果有用，我可以再发两页面向中高端市场的方案。
 
-看看这两页对您有帮助吗？
+您无需回复，只是同步一下信息。
 
 此致
 Claire`
         },
         {
           day: 'Day 14', channel: '邮件', reason: '反馈收集类 #01 了解客户对新产品的期望',
-          tip: '用 1/2/3 三选一替代开放式长问卷；明确给客户“later”这个低成本退出选项。',
-          subject: `Quick question: what matters most to your ${market} customers?`,
+          tip: '冷启动调研式开发信：用 1/2/3 三选一替代开放式提问，给客户一个极低成本的回复方式。',
+          subject: `Which would be most useful to ${r.company}?`,
           en: `Hi ${name},
 
-I have not heard back yet, so I will keep this short and useful.
-
-Which matters most to your customers right now: 1) model coverage, 2) installation speed, or 3) private-label packaging? Reply 1/2/3 and I will send the matching 2-page overview instead of the full catalogue.
+I know this is a cold note, so I will keep it practical. If you were to add a new car-accessory line, which would be most useful: 1) 2,000+ model dash frames, 2) wireless CarPlay boxes, or 3) private-label packaging? Reply 1/2/3 and I will send a two-page overview instead of a catalogue.
 
 If the timing is wrong, just reply "later" and I will close this round.
 
 ${sigOff}`,
           zh: `嗨 ${name}：
 
-还没收到您的回复，我就写短一点。
+我知道这是封开发信，所以写得实用一点。如果要新增一条汽车配件产品线，您更看重哪一项：1）覆盖 2000+ 车型的专用框，2）无线 CarPlay 智能盒，还是 3）自有品牌包装？回复 1/2/3，我发两页简介而不是整本目录。
 
-您客户现在最看重哪一点：1）车型覆盖，2）安装速度，还是 3）自有品牌包装？回复 1/2/3，我发对应的 2 页简介，而不是整本目录。
-
-如果时机不合适，回复"later"即可，我就先结束这一轮。
+如果时机不合适，回复"later"即可，我先结束这一轮。
 
 此致
 Claire`
         },
         {
           day: 'Day 21', channel: '邮件', reason: '问题解决类 #05 兼容性与安装支持',
-          tip: '把沉默当作技术顾虑处理：主动提供适配确认和寄样，问一个具体动作。',
-          subject: `Fitment support for ${company}'s vehicle range`,
+          tip: '冷启动技术切入：把“没回复”当作还没建立信任，提供免费适配确认而不是追问。',
+          subject: `Free fitment check for ${r.company}`,
           en: `Hi ${name},
 
-If fitment or installation is the reason this has stalled, we can help. Our team can confirm exact models, clips, wiring harness and decoder options before you commit, and arrange samples so you can check the fit yourself.
+One common reason distributors hesitate on model-specific frames is fitment risk. We can remove that: our team confirms exact models, clips, wiring harness and decoder options before you place any order, and can arrange three samples so your team checks the fit.
 
-Could you send the vehicle models or configuration you are reviewing? I will come back with a compatibility check and 3 options.
+If you share a few vehicle models you sell into ${r.countryEn}, I will come back with a free compatibility check and three options.
 
 ${valueEn}
 
 ${sigOff}`,
           zh: `嗨 ${name}：
 
-如果迟迟没有推进是因为车型适配或安装问题，我们可以帮忙。在您决定之前，我们可以先确认具体车型、卡扣、线束和解码盒方案，并安排寄样让您亲自验证安装效果。
+分销商对专用车型面框最常见的顾虑是适配风险，我们可以先帮您消除：在您下单前，团队会确认具体车型、卡扣、线束和解码盒方案，并可安排 3 个样品让您亲自验证。
 
-能否发我您正在看的车型或配置？我会回复适配确认和 3 个方案。
+您给我几个在${r.country}销售的车型，我回复一份免费的适配确认和 3 个方案。
 
 ${valueZh}
 
@@ -1808,22 +1918,22 @@ Claire`
         },
         {
           day: 'Day 30', channel: '邮件（收尾）', reason: '反馈收集类 · 礼貌收尾留门',
-          tip: '不逼单、不道歉式追问；给一个可回复的动作，并说明 30 天后按新信号唤醒。',
-          subject: `Closing the loop - 3 options whenever you are ready`,
+          tip: '冷启动收尾：不追问、不施压，保留一个低门槛动作，30 天后按新信号再联系。',
+          subject: `Closing the loop - ${r.company} x SKN`,
           en: `Hi ${name},
 
-I will close the loop for now so I do not keep filling your inbox.
+I will close the loop for now so I do not keep filling your inbox. This was a cold introduction, and I understand timing matters.
 
-If dash frames or CarPlay boxes fit your next season, reply "samples" and I will send 3 options with MOQ, lead time and a sample plan. Otherwise, I will check back in 30 days with any new models.
+If dash frames or CarPlay boxes ever fit your ${r.categoryEn} range, reply "samples" and I will send 3 options with MOQ, lead time and a sample plan. Otherwise, I will check back in 30 days with any new models.
 
 Thank you for your time.
 
 ${sigOff}`,
           zh: `嗨 ${name}：
 
-我先把这一轮收尾，不再继续打扰您。
+我先把这一轮收尾，不再继续打扰您。这是一封开发信，我理解时机很重要。
 
-如果下个季度车载专用框或 CarPlay 智能盒适合您的产品线，回复"samples"，我就发 3 个方案的 MOQ、交期和寄样计划。否则我 30 天后再带着新款信息联系您。
+如果将来车载专用框或 CarPlay 智能盒适合您的${r.category || '汽车配件'}产品线，回复"samples"，我就发 3 个方案的 MOQ、交期和寄样计划。否则我 30 天后再带着新款信息联系您。
 
 感谢您的时间。
 
@@ -1838,21 +1948,23 @@ Claire`
       const plan = buildMonthPlan(c);
       window._monthPlan = plan;
       const title = document.getElementById('ai-result-title');
-      if (title) { title.textContent = '📅 AI 整月跟进邮件方案（未回复客户）'; title.innerText = title.textContent; }
+      if (title) { title.textContent = '📅 AI 30 天开发信方案（冷启动客户）'; title.innerText = title.textContent; }
       const badge = document.getElementById('word-count-badge');
       if (badge) {
-        badge.textContent = `共 ${plan.length} 个触达点 · 30 天`;
+        badge.textContent = `共 ${plan.length} 封开发信 · 30 天`;
         badge.style.background = '#e0f2fe';
         badge.style.color = '#0369a1';
       }
       const days = calcActualDays(c);
+      const research = coldResearch(c);
       const html = `
         <div style="background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:12px; font-size:12px; color:#475569; line-height:1.7;">
-          <b>适用对象</b>：${c.tier_level}（非订单/样品客户）　|　<b>在途</b>：${days} 天<br>
-          <b>方案逻辑</b>：产品价值 → 样品窗口 → 定制方案 → 市场趋势 → 需求反馈 → 技术解忧 → 礼貌收尾。每次只问一个问题、只给一个小动作。
+          <b>适用对象</b>：${c.tier_level} · 冷启动客户（未发询盘、未回复）　|　<b>在途</b>：${days} 天<br>
+          <b>个性化依据</b>：${research.company}${research.domain ? ` · ${research.domain}` : ''} · ${research.category || '汽车配件'} · ${research.tag}<br>
+          <b>方案逻辑</b>：网站/品类调研开场 → 产品价值 → 样品窗口 → 定制方案 → 市场趋势 → 选择式调研 → 免费适配 → 礼貌收尾。全程不假设客户来过询盘，每次只给一个低门槛动作。
         </div>
         <div style="margin-bottom:12px;">
-          <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="copyAllMonthEmails()">📋 一键复制整月全部邮件（主题+正文）</button>
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="copyAllMonthEmails()">📋 一键复制 30 天全部开发信（主题+正文）</button>
         </div>
         ${plan.map((s, i) => `
           <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:12px; background:#fff;">
