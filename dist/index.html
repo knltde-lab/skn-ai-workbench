@@ -462,6 +462,32 @@
     .topbar .btn-secondary:hover { background: #f9fbfa; border-color: #b8c6c2; }
     .workspace { padding: 24px 30px 40px; }
     .workspace > .view-section { animation: fade .18s ease; }
+    .daily-plan-card { border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); background: #fff; padding: 20px; margin-bottom: 20px; }
+    .daily-plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .daily-plan-head h2 { font-size: 1.12rem; margin: 4px 0 4px; }
+    .daily-plan-head p { color: var(--text-muted); font-size: .8rem; margin: 0; }
+    .daily-config { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .78rem; color: var(--text-muted); }
+    .daily-config input { width: 62px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; font-size: .82rem; text-align: center; }
+    .daily-progress { display: flex; align-items: center; gap: 12px; margin: 16px 0 6px; }
+    .daily-progress-bar { flex: 1; height: 10px; border-radius: 20px; background: #e9efec; overflow: hidden; }
+    .daily-progress-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg,var(--primary),#2bb39e); transition: width .25s; }
+    .daily-progress-text { font-size: .82rem; font-weight: 700; color: var(--primary); white-space: nowrap; }
+    .daily-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 10px; margin: 14px 0; }
+    .daily-stat { background: #f6f9f7; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .daily-stat span { display: block; font-size: .68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+    .daily-stat b { display: block; font-size: 1.2rem; margin-top: 3px; color: var(--text); }
+    .daily-list { max-height: 460px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; }
+    .daily-row { display: grid; grid-template-columns: 26px minmax(180px,1.6fr) 88px 96px 96px 92px; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: .8rem; }
+    .daily-row:last-child { border-bottom: 0; }
+    .daily-row:hover { background: #f8fbfa; }
+    .daily-row.done { opacity: .55; }
+    .daily-row .company { font-weight: 700; color: var(--text); }
+    .daily-row .meta { display: block; font-size: .7rem; color: var(--text-muted); margin-top: 2px; }
+    .daily-tag { display: inline-block; padding: 2px 7px; border-radius: 12px; font-size: .68rem; font-weight: 700; background: #e0f2ee; color: #0b7566; }
+    .daily-tag.warn { background: #fff0e5; color: #c95f1c; }
+    .daily-tag.gray { background: #eef2f0; color: #64748b; }
+    .daily-row .btn { padding: 4px 8px; font-size: .72rem; }
+
     @keyframes fade { from { opacity: .25; transform: translateY(3px); } }
     .card { border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
     .metric-box, .k-card { border-radius: 14px; box-shadow: var(--shadow); }
@@ -531,6 +557,27 @@
       <div class="workspace">
     <!-- TAB 1: SOP 待办与提醒 -->
     <section id="tab-todo" class="view-section active">
+      <div class="daily-plan-card">
+        <div class="daily-plan-head">
+          <div>
+            <span class="eyebrow" style="color:var(--primary);font-size:.7rem;font-weight:800;letter-spacing:.08em;">每日跟进排期 · DAILY FOLLOW-UP</span>
+            <h2 id="daily-date-title">今日跟进客户</h2>
+            <p>每位客户每月 4 封邮件，按稳定轮转分组派发；每天最多处理设定数量，勾选后自动记录本月次数。</p>
+          </div>
+          <div class="daily-config">
+            <label>每日目标 <input id="cfg-daily" type="number" min="1" value="100"></label>
+            <label>每月次数 <input id="cfg-monthly" type="number" min="1" max="12" value="4"></label>
+            <button class="btn btn-secondary" onclick="saveFollowupConfig()">保存设置</button>
+          </div>
+        </div>
+        <div class="daily-stats" id="daily-stats"></div>
+        <div class="daily-progress">
+          <div class="daily-progress-bar"><div class="daily-progress-fill" id="daily-progress-fill" style="width:0%"></div></div>
+          <span class="daily-progress-text" id="daily-progress-text">0 / 100</span>
+        </div>
+        <div class="daily-list" id="daily-list-container"></div>
+      </div>
+
       <!-- 三级升级处理状态栏 -->
       <div class="grid-4" style="margin-bottom: 20px;">
         <div class="metric-box" style="border-left: 4px solid #f59e0b;">
@@ -1297,6 +1344,134 @@
       try { window.scrollTo(0, 0); } catch (e) {}
     }
 
+    // ============ 每日跟进排期引擎（100客户/天 · 4封/月） ============
+    const FOLLOWUP_CFG_KEY = 'skn_followup_config';
+    let FOLLOWUP_CFG = { daily: 100, monthly: 4 };
+    try {
+      const savedCfg = JSON.parse(localStorage.getItem(FOLLOWUP_CFG_KEY) || 'null');
+      if (savedCfg && savedCfg.daily > 0 && savedCfg.monthly > 0) FOLLOWUP_CFG = savedCfg;
+    } catch (e) {}
+
+    function localToday() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function stableHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < String(str).length; i++) { h ^= String(str).charCodeAt(i); h = Math.imul(h, 16777619); }
+      return Math.abs(h >>> 0);
+    }
+    function cycleDays() { return Math.max(1, Math.floor(30 / FOLLOWUP_CFG.monthly)); }
+    function dayIndex() { return Math.floor(new Date(localToday() + 'T00:00:00Z').getTime() / 86400000); }
+    function monthKey() { return localToday().slice(0, 7); }
+    function monthTouches(c) {
+      const log = Array.isArray(c.followup_log) ? c.followup_log : [];
+      return log.filter(d => String(d).slice(0, 7) === monthKey()).length;
+    }
+    function tierRank(t) {
+      const map = { '行业精准大客户':0, 'A 级客户':1, 'B 级客户':2, 'C 级客户':3, '订单客户':4, '样品单客户':5 };
+      return map[t] != null ? map[t] : 6;
+    }
+
+    // 计算今日应跟进客户：稳定分组 + 优先级排序 + 每日上限
+    function getDailyPlan() {
+      const cycle = cycleDays();
+      const todayWave = ((dayIndex() % cycle) + cycle) % cycle;
+      const eligible = customers.slice();
+      const due = eligible.filter(c => (stableHash(c.id) % cycle) === todayWave);
+      due.sort((a, b) => {
+        const aOver = a.reminder_date ? dateDiff(a.reminder_date, localToday()) : 0;
+        const bOver = b.reminder_date ? dateDiff(b.reminder_date, localToday()) : 0;
+        if (aOver !== bOver) return bOver - aOver;
+        if (tierRank(a.tier_level) !== tierRank(b.tier_level)) return tierRank(a.tier_level) - tierRank(b.tier_level);
+        return stableHash(a.id) - stableHash(b.id);
+      });
+      const today = localToday();
+      const list = due.map(c => ({
+        c,
+        done: Array.isArray(c.followup_log) && c.followup_log.indexOf(today) !== -1,
+        touches: monthTouches(c),
+        overdue: c.reminder_date ? dateDiff(c.reminder_date, today) : 0
+      }));
+      const queue = list.slice(0, FOLLOWUP_CFG.daily);
+      const deferred = Math.max(0, list.length - FOLLOWUP_CFG.daily);
+      const doneCount = queue.filter(x => x.done).length;
+      return { queue, deferred, doneCount, cycle, totalDue: list.length, totalCustomers: customers.length };
+    }
+
+    function renderDailyPlan() {
+      const dateTitle = document.getElementById('daily-date-title');
+      if (dateTitle) dateTitle.textContent = `今日跟进客户 · ${localToday()}`;
+      const cfgDaily = document.getElementById('cfg-daily');
+      const cfgMonthly = document.getElementById('cfg-monthly');
+      if (cfgDaily) cfgDaily.value = FOLLOWUP_CFG.daily;
+      if (cfgMonthly) cfgMonthly.value = FOLLOWUP_CFG.monthly;
+
+      const plan = getDailyPlan();
+      const stats = document.getElementById('daily-stats');
+      if (stats) {
+        const avg = plan.totalCustomers ? (plan.totalCustomers * FOLLOWUP_CFG.monthly / 30).toFixed(0) : 0;
+        stats.innerHTML = `
+          <div class="daily-stat"><span>今日应跟进</span><b>${plan.queue.length}</b></div>
+          <div class="daily-stat"><span>每日上限</span><b>${FOLLOWUP_CFG.daily}</b></div>
+          <div class="daily-stat"><span>每月次数</span><b>${FOLLOWUP_CFG.monthly}</b></div>
+          <div class="daily-stat"><span>轮转周期</span><b>${plan.cycle} 天</b></div>
+          <div class="daily-stat"><span>客户总数</span><b>${plan.totalCustomers}</b></div>
+          <div class="daily-stat"><span>理论日均</span><b>${avg}</b></div>
+        `;
+      }
+      const fill = document.getElementById('daily-progress-fill');
+      const ptext = document.getElementById('daily-progress-text');
+      const pct = plan.queue.length ? Math.round(plan.doneCount / plan.queue.length * 100) : 0;
+      if (fill) fill.style.width = pct + '%';
+      if (ptext) ptext.textContent = `${plan.doneCount} / ${plan.queue.length} 已完成`;
+
+      const container = document.getElementById('daily-list-container');
+      if (!container) return;
+      let html = plan.queue.map(({ c, done, touches, overdue }) => {
+        const touchTag = touches >= FOLLOWUP_CFG.monthly
+          ? `<span class="daily-tag gray">本月 ${touches} 次 · 已达标</span>`
+          : `<span class="daily-tag">本月第 ${touches + 1} / ${FOLLOWUP_CFG.monthly} 次</span>`;
+        const overdueTag = overdue > 0 ? `<span class="daily-tag warn">逾期 ${overdue} 天</span>` : '';
+        return `
+          <div class="daily-row ${done ? 'done' : ''}">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="completeDailyFollowup('${c.id}')" title="标记本次邮件已发送">
+            <div>
+              <span class="company">${c.company_name}</span>
+              <span class="meta">${c.contact_name || '-'} · ${c.country || '-'} · ${c.primary_email || '-'}</span>
+            </div>
+            <div><span class="tier-badge ${getTierBadgeClass(c.tier_level)}">${c.tier_level}</span></div>
+            <div style="font-size:.72rem;color:var(--text-muted);">${c.product_line || '-'}</div>
+            <div>${touchTag} ${overdueTag}</div>
+            <div><button class="btn btn-sm btn-primary" onclick="triggerAIFor('${c.id}')">🤖 生成邮件</button></div>
+          </div>
+        `;
+      }).join('');
+      if (plan.deferred > 0) html += `<div class="daily-row" style="grid-template-columns:1fr;"><span class="daily-tag warn">另有 ${plan.deferred} 位客户超出今日上限，已顺延到下一轮</span></div>`;
+      container.innerHTML = html || '<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:.82rem;">今日没有安排跟进客户</div>';
+    }
+
+    function saveFollowupConfig() {
+      const daily = parseInt(document.getElementById('cfg-daily').value, 10);
+      const monthly = parseInt(document.getElementById('cfg-monthly').value, 10);
+      if (!daily || daily < 1 || !monthly || monthly < 1) { alert('请输入有效的数字'); return; }
+      FOLLOWUP_CFG = { daily, monthly };
+      localStorage.setItem(FOLLOWUP_CFG_KEY, JSON.stringify(FOLLOWUP_CFG));
+      renderDailyPlan();
+    }
+
+    function completeDailyFollowup(cid) {
+      const c = customers.find(item => item.id === cid);
+      if (!c) return;
+      if (!Array.isArray(c.followup_log)) c.followup_log = [];
+      const today = localToday();
+      const idx = c.followup_log.indexOf(today);
+      if (idx !== -1) c.followup_log.splice(idx, 1);
+      else c.followup_log.push(today);
+      if (c.followup_log.length > 12) c.followup_log = c.followup_log.slice(-12);
+      saveToStorage();
+    }
+
     // --- 渲染：待办与三级升级预警 ---
     function renderTodos() {
       const container = document.getElementById('todo-list-container');
@@ -1386,7 +1561,10 @@
         const nextDate = new Date();
         nextDate.setDate(nextDate.getDate() + 7);
         c.reminder_date = nextDate.toISOString().split('T')[0];
-        c.last_contact_date = TODAY_STR;
+        c.last_contact_date = localToday();
+        if (!Array.isArray(c.followup_log)) c.followup_log = [];
+        if (c.followup_log.indexOf(localToday()) === -1) c.followup_log.push(localToday());
+        if (c.followup_log.length > 12) c.followup_log = c.followup_log.slice(-12);
         saveToStorage();
       }
     }
@@ -2139,6 +2317,7 @@ Claire`
 
     // 全量刷新
     function renderAllViews() {
+      renderDailyPlan();
       renderTodos();
       renderKanban();
       renderDatabaseTable();
